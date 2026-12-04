@@ -510,46 +510,105 @@ elif page == "Studio":
 elif page == "About":
     st.markdown(
         """
-        <div style="text-align:center;padding:55px 0 28px;">
+        <div style="text-align:center;padding:48px 10px 30px;">
             <div class="eyebrow">THE STORY BEHIND THE PROJECT</div>
-            <h1 style="font-family:Playfair Display,serif;font-size:52px;margin:14px 0;">
+            <h1 style="font-family:Playfair Display,serif;font-size:clamp(38px,6vw,56px);margin:14px 0;color:#30204F;">
                 About ColorizeAI V3
             </h1>
-            <p class="hero-copy">
-                Where artificial intelligence meets the art of remembering.
+            <p class="hero-copy" style="color:#625873 !important;">
+                Bringing a fresh perspective to treasured black-and-white photographs
+                through the creative possibilities of artificial intelligence.
             </p>
         </div>
 
-        <div class="feature-card" style="margin-bottom:18px;">
-            <h3>Our Project</h3>
-            <p>
-                ColorizeAI V3 is an AI-powered image colorization application
-                that transforms grayscale photographs into visually appealing
-                color images. It uses the DDColor Artistic deep learning model
-                to predict suitable colours while preserving important
-                photographic details.
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">01 · PROJECT OVERVIEW</div>
+            <h3 style="color:#30204F !important;">Every photograph deserves to be remembered.</h3>
+            <p style="color:#625873 !important;">
+                ColorizeAI V3 is an AI-powered image colorization web application
+                designed to transform black-and-white photographs into color images.
+                It uses the DDColor Artistic deep learning model to estimate plausible
+                colors for objects, textures and regions in an input photograph while
+                retaining the image's important visual details.
+            </p>
+            <p style="color:#625873 !important;">
+                The application provides a simple workflow: upload a photograph,
+                generate a colorized result, compare the original and processed images,
+                and download the result for personal use.
             </p>
         </div>
 
-        <div class="feature-card" style="margin-bottom:18px;">
-            <h3>Technology Behind the Experience</h3>
-            <p>
-                Python · PyTorch · DDColor Artistic · Streamlit · OpenCV ·
-                NumPy · Hugging Face
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">02 · HOW IT WORKS</div>
+            <h3 style="color:#30204F !important;">From grayscale to color in a few steps</h3>
+            <p style="color:#625873 !important;"><strong>1. Upload:</strong> Choose a JPG, JPEG, PNG or WEBP image from your device.</p>
+            <p style="color:#625873 !important;"><strong>2. Prepare:</strong> The application reads the uploaded image and prepares it for the colorization pipeline.</p>
+            <p style="color:#625873 !important;"><strong>3. AI colorization:</strong> The DDColor Artistic model analyses the image and predicts color information.</p>
+            <p style="color:#625873 !important;"><strong>4. Compare:</strong> Use the interactive before-and-after slider to inspect the original and colorized versions.</p>
+            <p style="color:#625873 !important;"><strong>5. Download:</strong> Save the generated result as a PNG image.</p>
+        </div>
+
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">03 · THE AI MODEL</div>
+            <h3 style="color:#30204F !important;">Powered by DDColor Artistic</h3>
+            <p style="color:#625873 !important;">
+                ColorizeAI V3 uses the DDColor architecture with an artistic model
+                configuration. The application loads the trained checkpoint and runs
+                inference through the DDColor colorization pipeline. The model is
+                configured with a ConvNeXt-L encoder and a MultiScaleColorDecoder.
+            </p>
+            <p style="color:#625873 !important;">
+                The model receives a photograph and predicts two color channels,
+                which are used by the colorization pipeline to produce the final
+                color image. The deployed application runs on CPU when a CUDA-enabled
+                device is not available.
             </p>
         </div>
 
-        <div class="feature-card">
-            <h3>Our Objective</h3>
-            <p>
-                To make AI-powered image colorization accessible through
-                a simple, interactive and user-friendly web application.
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">04 · FEATURES</div>
+            <h3 style="color:#30204F !important;">A focused, easy-to-use creative workspace</h3>
+            <p style="color:#625873 !important;">✦ Multiple image formats: JPG, JPEG, PNG and WEBP.</p>
+            <p style="color:#625873 !important;">✦ AI-powered colorization using DDColor Artistic.</p>
+            <p style="color:#625873 !important;">✦ Interactive before-and-after image comparison.</p>
+            <p style="color:#625873 !important;">✦ PNG download of the generated colorized image.</p>
+            <p style="color:#625873 !important;">✦ A browser-based interface that does not require installing a desktop application.</p>
+        </div>
+
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">05 · TECHNOLOGY STACK</div>
+            <h3 style="color:#30204F !important;">Tools and technologies</h3>
+            <p style="color:#625873 !important;"><strong>Programming language:</strong> Python</p>
+            <p style="color:#625873 !important;"><strong>Deep learning:</strong> PyTorch and DDColor Artistic</p>
+            <p style="color:#625873 !important;"><strong>Web application:</strong> Streamlit</p>
+            <p style="color:#625873 !important;"><strong>Image processing:</strong> OpenCV, NumPy and Pillow</p>
+            <p style="color:#625873 !important;"><strong>Model hosting:</strong> Hugging Face</p>
+            <p style="color:#625873 !important;"><strong>Deployment and source control:</strong> Streamlit Community Cloud and GitHub</p>
+        </div>
+
+        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+            <div class="eyebrow">06 · PURPOSE AND LIMITATIONS</div>
+            <h3 style="color:#30204F !important;">Technology as a creative aid</h3>
+            <p style="color:#625873 !important;">
+                The objective of ColorizeAI V3 is to make AI-assisted photograph
+                colorization accessible through a straightforward and interactive
+                web experience. It can help users explore how an old photograph
+                might look in color and create a new visual interpretation of it.
+            </p>
+            <p style="color:#625873 !important;">
+                Colorization is an AI prediction, not a recovery of the photograph's
+                original colors. The generated colors may differ from historical
+                reality, and results can vary depending on image quality, lighting,
+                contrast and subject matter. Please review the result before treating
+                any color as historically accurate.
             </p>
         </div>
 
-        <p style="text-align:center;margin-top:40px;">
-            ColorizeAI V3 · Powered by DDColor Artistic
-        </p>
+        <div style="text-align:center;padding:24px 10px 12px;">
+            <div class="eyebrow">COLORIZEAI V3</div>
+            <h3 style="font-family:Playfair Display,serif;color:#30204F !important;">A new way to rediscover old memories.</h3>
+            <p style="color:#716781 !important;">Powered by DDColor Artistic · Built with Python and Streamlit</p>
+        </div>
         """,
         unsafe_allow_html=True,
     )
