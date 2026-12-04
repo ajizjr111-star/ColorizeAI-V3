@@ -9,6 +9,7 @@ import torch
 from PIL import Image
 from huggingface_hub import hf_hub_download
 from streamlit_image_comparison import image_comparison
+
 # ============================================================
 # COLORIZEAI V3 — CONFIGURATION
 # ============================================================
@@ -316,11 +317,19 @@ if page == "Home":
         unsafe_allow_html=True,
     )
 
+    def open_studio():
+        # Streamlit runs this callback before rerunning the script,
+        # so it is safe to update the navigation radio's session-state key.
+        st.session_state.colorizeai_page = "Studio"
+
     _, center, _ = st.columns([1, 1.5, 1])
     with center:
-        if st.button("✦ Open Colorization Studio", use_container_width=True):
-            st.session_state.colorizeai_page = "Studio"
-            st.rerun()
+        st.button(
+            "✦ Open Colorization Studio",
+            use_container_width=True,
+            on_click=open_studio,
+            key="open_colorization_studio",
+        )
 
     st.markdown('<hr class="soft-divider">', unsafe_allow_html=True)
     st.markdown(
