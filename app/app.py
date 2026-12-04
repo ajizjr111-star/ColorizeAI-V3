@@ -9,7 +9,6 @@ import torch
 from PIL import Image
 from huggingface_hub import hf_hub_download
 from streamlit_image_comparison import image_comparison
-
 # ============================================================
 # COLORIZEAI V3 — CONFIGURATION
 # ============================================================
