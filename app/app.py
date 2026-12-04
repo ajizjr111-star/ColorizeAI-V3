@@ -508,8 +508,45 @@ elif page == "Studio":
 # ============================================================
 
 elif page == "About":
+    # Force readable dark typography on the light About-page cards.
+    # This scoped CSS overrides any dark-theme styles retained by Streamlit.
     st.markdown(
         """
+        <style>
+        .stApp .about-page .feature-card {
+            background: #FFFFFF !important;
+            color: #30264A !important;
+            border: 1px solid #E3DAF7 !important;
+        }
+        .stApp .about-page .feature-card h3,
+        .stApp .about-page h1,
+        .stApp .about-page h2,
+        .stApp .about-page h4 {
+            color: #30204F !important;
+            -webkit-text-fill-color: #30204F !important;
+            opacity: 1 !important;
+        }
+        .stApp .about-page .feature-card p,
+        .stApp .about-page .feature-card li,
+        .stApp .about-page .feature-card strong,
+        .stApp .about-page > p,
+        .stApp .about-page > div p {
+            color: #403957 !important;
+            -webkit-text-fill-color: #403957 !important;
+            opacity: 1 !important;
+        }
+        .stApp .about-page .eyebrow {
+            color: #7651C9 !important;
+            -webkit-text-fill-color: #7651C9 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """
+        <div class="about-page">
+
         <div style="text-align:center;padding:48px 10px 30px;">
             <div class="eyebrow">THE STORY BEHIND THE PROJECT</div>
             <h1 style="font-family:Playfair Display,serif;font-size:clamp(38px,6vw,56px);margin:14px 0;color:#30204F;">
@@ -607,7 +644,8 @@ elif page == "About":
         <div style="text-align:center;padding:24px 10px 12px;">
             <div class="eyebrow">COLORIZEAI V3</div>
             <h3 style="font-family:Playfair Display,serif;color:#30204F !important;">A new way to rediscover old memories.</h3>
-            <p style="color:#716781 !important;">Powered by DDColor Artistic · Built with Python and Streamlit</p>
+            <p style="color:#403957 !important;">Powered by DDColor Artistic · Built with Python and Streamlit</p>
+        </div>
         </div>
         """,
         unsafe_allow_html=True,
