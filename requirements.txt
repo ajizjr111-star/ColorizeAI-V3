@@ -1,0 +1,12 @@
+streamlit
+streamlit-image-comparison
+torch
+torchvision
+numpy
+opencv-python-headless
+Pillow
+huggingface_hub
+timm
+einops
+scipy
+scikit-image
