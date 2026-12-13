@@ -265,6 +265,106 @@ def apply_page_theme(page):
         )
 
 
+
+def estimate_region_color(image_rgb, x, y, width, height):
+    """Estimate the current DDColor prediction inside a selected rectangle."""
+    h, w = image_rgb.shape[:2]
+    x1 = max(0, min(int(x), w - 1))
+    y1 = max(0, min(int(y), h - 1))
+    x2 = max(x1 + 1, min(x1 + int(width), w))
+    y2 = max(y1 + 1, min(y1 + int(height), h))
+    crop = image_rgb[y1:y2, x1:x2]
+    if crop.size == 0:
+        return "#8A6BC1"
+    # Median is less affected by highlights and small background patches.
+    median_rgb = np.median(crop.reshape(-1, 3), axis=0).astype(int)
+    return "#{:02X}{:02X}{:02X}".format(*median_rgb.tolist())
+
+
+def recolor_selected_region(image_rgb, rect, target_hex, iterations=5):
+    """
+    Isolate a user-selected object using OpenCV GrabCut and recolor it.
+    The lightness channel is retained to preserve fabric/jewellery shading.
+    """
+    image_height, image_width = image_rgb.shape[:2]
+    x, y, box_width, box_height = [int(value) for value in rect]
+
+    x = max(0, min(x, image_width - 1))
+    y = max(0, min(y, image_height - 1))
+    box_width = max(2, min(box_width, image_width - x))
+    box_height = max(2, min(box_height, image_height - y))
+
+    if box_width < 3 or box_height < 3:
+        raise ValueError("Please select a larger area around the object.")
+
+    image_bgr = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2BGR)
+    grabcut_mask = np.zeros((image_height, image_width), np.uint8)
+    background_model = np.zeros((1, 65), np.float64)
+    foreground_model = np.zeros((1, 65), np.float64)
+
+    cv2.grabCut(
+        image_bgr,
+        grabcut_mask,
+        (x, y, box_width, box_height),
+        background_model,
+        foreground_model,
+        iterations,
+        cv2.GC_INIT_WITH_RECT,
+    )
+
+    foreground_mask = np.where(
+        (grabcut_mask == cv2.GC_FGD) | (grabcut_mask == cv2.GC_PR_FGD),
+        255,
+        0,
+    ).astype(np.uint8)
+
+    # Restrict the mask to the selected rectangle, then soften its edges.
+    rectangle_mask = np.zeros_like(foreground_mask)
+    rectangle_mask[y:y + box_height, x:x + box_width] = 255
+    foreground_mask = cv2.bitwise_and(foreground_mask, rectangle_mask)
+
+    if cv2.countNonZero(foreground_mask) < 20:
+        raise ValueError(
+            "The object could not be isolated. Try a tighter rectangle "
+            "around the dress or accessory."
+        )
+
+    # Keep original lightness/texture, and shift only the chroma toward
+    # the requested colour. This is more natural than painting a flat block.
+    image_lab = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2LAB)
+    target_rgb = np.uint8([[[
+        int(target_hex[1:3], 16),
+        int(target_hex[3:5], 16),
+        int(target_hex[5:7], 16),
+    ]]])
+    target_lab = cv2.cvtColor(target_rgb, cv2.COLOR_RGB2LAB)[0, 0]
+
+    recolored_lab = image_lab.copy()
+    # Blend the target a/b channels with the existing AI-predicted chroma.
+    # Keeping L preserves folds, shadows, highlights and surface texture.
+    strength = 0.72
+    recolored_lab[:, :, 1] = np.clip(
+        image_lab[:, :, 1].astype(np.float32) * (1 - strength)
+        + float(target_lab[1]) * strength,
+        0, 255,
+    ).astype(np.uint8)
+    recolored_lab[:, :, 2] = np.clip(
+        image_lab[:, :, 2].astype(np.float32) * (1 - strength)
+        + float(target_lab[2]) * strength,
+        0, 255,
+    ).astype(np.uint8)
+
+    recolored_rgb = cv2.cvtColor(recolored_lab, cv2.COLOR_LAB2RGB)
+    soft_mask = cv2.GaussianBlur(foreground_mask, (0, 0), sigmaX=2.0)
+    alpha = (soft_mask.astype(np.float32) / 255.0)[:, :, None]
+
+    result = (
+        image_rgb.astype(np.float32) * (1.0 - alpha)
+        + recolored_rgb.astype(np.float32) * alpha
+    )
+    return np.clip(result, 0, 255).astype(np.uint8), foreground_mask
+
+
 # ============================================================
 # NAVIGATION
 # ============================================================
@@ -410,8 +510,6 @@ elif page == "Studio":
         unsafe_allow_html=True,
     )
 
-    # Choose the input method. st.camera_input captures a still photograph
-    # through the browser; the browser will ask for camera permission.
     input_method = st.radio(
         "Choose how to add your photograph",
         ["Upload image", "Take a photo"],
@@ -438,10 +536,11 @@ elif page == "Studio":
         )
 
     if image_file is None:
-        if input_method == "Upload image":
-            empty_message = "Upload a JPG, PNG or WEBP photograph to begin."
-        else:
-            empty_message = "Your captured photograph will appear here."
+        empty_message = (
+            "Upload a JPG, PNG or WEBP photograph to begin."
+            if input_method == "Upload image"
+            else "Your captured photograph will appear here."
+        )
         st.markdown(
             f"""
             <div style="
@@ -463,34 +562,28 @@ elif page == "Studio":
         )
     else:
         try:
-            # Read the same bytes for uploads and camera captures.
             image_bytes = image_file.getvalue()
-
-            # Apply EXIF orientation so phone/camera photos are not rotated.
             with Image.open(BytesIO(image_bytes)) as opened_image:
                 image = ImageOps.exif_transpose(opened_image).convert("RGB")
                 original_rgb = np.array(image)
-
             if original_rgb.size == 0:
                 raise ValueError("The selected image is empty.")
-
         except Exception as exc:
             st.error(f"Unable to read this image: {exc}")
             st.stop()
 
-        # A content hash avoids stale results when a different photo is
-        # selected, even if two photos have the same filename.
         image_signature = hashlib.sha256(image_bytes).hexdigest()
         if st.session_state.get("upload_signature") != image_signature:
             st.session_state.upload_signature = image_signature
             st.session_state.pop("colorized_output", None)
+            st.session_state.pop("refined_output", None)
+            st.session_state.pop("refinement_mask", None)
 
         st.markdown("#### Original photograph")
         st.image(original_rgb, width="stretch")
-
         st.caption(
             f"Image size: {image.width:,} × {image.height:,} pixels · "
-            "The original aspect ratio is preserved."
+            "Original aspect ratio preserved."
         )
 
         if st.button(
@@ -504,12 +597,7 @@ elif page == "Studio":
                     "Loading DDColor Artistic and colorizing your photograph..."
                 ):
                     pipeline = load_colorization_model()
-
-                    # The existing DDColor pipeline expects an OpenCV-style
-                    # BGR image. Keep this conversion to preserve its contract.
-                    image_bgr = cv2.cvtColor(
-                        original_rgb, cv2.COLOR_RGB2BGR
-                    )
+                    image_bgr = cv2.cvtColor(original_rgb, cv2.COLOR_RGB2BGR)
                     output_bgr = pipeline.process(image_bgr)
 
                     if output_bgr is None or output_bgr.size == 0:
@@ -520,53 +608,232 @@ elif page == "Studio":
                     output_rgb = cv2.cvtColor(
                         output_bgr, cv2.COLOR_BGR2RGB
                     )
+
+                    # Keep the result at the original dimensions if the
+                    # pipeline returns a resized image.
+                    if output_rgb.shape[:2] != original_rgb.shape[:2]:
+                        output_rgb = cv2.resize(
+                            output_rgb,
+                            (original_rgb.shape[1], original_rgb.shape[0]),
+                            interpolation=cv2.INTER_CUBIC,
+                        )
+
                     st.session_state.colorized_output = output_rgb
+                    st.session_state.pop("refined_output", None)
+                    st.session_state.pop("refinement_mask", None)
 
                 st.success("Your photograph has been colorized!")
-
             except Exception as error:
                 st.error(f"Colorization failed: {error}")
                 st.exception(error)
 
         if "colorized_output" in st.session_state:
-            output_rgb = st.session_state.colorized_output
+            ai_output = st.session_state.colorized_output
+            final_output = st.session_state.get("refined_output", ai_output)
 
-            # Guard against showing an old result if the current input changes.
-            if output_rgb.shape[:2] == original_rgb.shape[:2]:
-                st.markdown("---")
-                st.markdown("#### Before & after comparison")
-                image_comparison(
-                    img1=Image.fromarray(original_rgb),
-                    img2=Image.fromarray(output_rgb),
-                    label1="Original",
-                    label2="ColorizeAI V3",
-                    width=1000,
-                    starting_position=50,
-                    show_labels=True,
-                    make_responsive=True,
+            st.markdown("---")
+            st.markdown("#### Before & after comparison")
+            image_comparison(
+                img1=Image.fromarray(original_rgb),
+                img2=Image.fromarray(final_output),
+                label1="Original",
+                label2="ColorizeAI V3",
+                width=1000,
+                starting_position=50,
+                show_labels=True,
+                make_responsive=True,
+            )
+
+            st.markdown("---")
+            st.markdown("#### Dress & accessory colour refinement")
+            st.write(
+                "DDColor first predicts colours for the whole photograph. "
+                "To refine one item, draw a rectangle around that item using "
+                "the controls below. OpenCV will try to separate the object "
+                "from its surroundings, then you can adjust its colour."
+            )
+            st.info(
+                "Tip: select one item at a time. For example, select the dress "
+                "without including the face, background or jewellery. Small "
+                "earrings and thin chains may be difficult to isolate precisely."
+            )
+
+            h, w = ai_output.shape[:2]
+            # Coordinate sliders use the original image's pixel dimensions.
+            # Image dimensions are included in keys to avoid stale widget state.
+            key_suffix = f"{image_signature[:8]}_{w}x{h}"
+
+            item_name = st.selectbox(
+                "Which item are you refining?",
+                [
+                    "Dress / top",
+                    "Saree",
+                    "Shirt / jacket",
+                    "Necklace",
+                    "Earrings",
+                    "Glasses",
+                    "Hair accessory",
+                    "Handbag",
+                    "Other accessory",
+                ],
+                key=f"v3_item_name_{key_suffix}",
+            )
+
+            st.caption(
+                "Set a rectangle that contains the item. Keep the rectangle "
+                "as close to the item as possible."
+            )
+
+            default_box_w = max(2, min(w, int(w * 0.45)))
+            default_box_h = max(2, min(h, int(h * 0.45)))
+            c1, c2 = st.columns(2)
+            with c1:
+                roi_x = st.slider(
+                    "Rectangle left (X)",
+                    min_value=0,
+                    max_value=max(0, w - 2),
+                    value=0,
+                    key=f"v3_roi_x_{key_suffix}",
+                )
+                roi_y = st.slider(
+                    "Rectangle top (Y)",
+                    min_value=0,
+                    max_value=max(0, h - 2),
+                    value=0,
+                    key=f"v3_roi_y_{key_suffix}",
+                )
+            with c2:
+                roi_w = st.slider(
+                    "Rectangle width",
+                    min_value=2,
+                    max_value=max(2, w - roi_x),
+                    value=min(default_box_w, max(2, w - roi_x)),
+                    key=f"v3_roi_w_{key_suffix}_{roi_x}",
+                )
+                roi_h = st.slider(
+                    "Rectangle height",
+                    min_value=2,
+                    max_value=max(2, h - roi_y),
+                    value=min(default_box_h, max(2, h - roi_y)),
+                    key=f"v3_roi_h_{key_suffix}_{roi_y}",
                 )
 
-                result_buffer = BytesIO()
-                Image.fromarray(output_rgb).save(
-                    result_buffer, format="PNG", optimize=True
-                )
+            # Preview the exact rectangle that GrabCut will use.
+            selection_preview = ai_output.copy()
+            cv2.rectangle(
+                selection_preview,
+                (roi_x, roi_y),
+                (min(w - 1, roi_x + roi_w - 1),
+                 min(h - 1, roi_y + roi_h - 1)),
+                (255, 55, 135),
+                thickness=max(2, min(w, h) // 250),
+            )
+            st.image(
+                selection_preview,
+                caption="Selection preview — pink rectangle marks the item area",
+                width="stretch",
+            )
 
-                st.download_button(
-                    "↓ Download Colorized Photograph",
-                    data=result_buffer.getvalue(),
-                    file_name="colorizeai_v3_result.png",
-                    mime="image/png",
-                    use_container_width=True,
-                    key="v3_download_result",
+            # Show the AI's current predicted colour inside the selected ROI.
+            predicted_hex = estimate_region_color(
+                ai_output, roi_x, roi_y, roi_w, roi_h
+            )
+            st.markdown("**AI's current colour prediction in this area**")
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:center;gap:12px;
+                            background:#FFFFFF;border:1px solid #E3DAF7;
+                            border-radius:12px;padding:10px 14px;">
+                    <div style="width:34px;height:34px;border-radius:8px;
+                                background:{predicted_hex};
+                                border:1px solid #D5CBEA;"></div>
+                    <div style="color:#30204F;font-weight:700;">
+                        {predicted_hex}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            chosen_color = st.color_picker(
+                f"Choose the colour for {item_name.lower()}",
+                value=predicted_hex,
+                key=f"v3_color_picker_{key_suffix}",
+            )
+
+            if st.button(
+                f"Apply colour to {item_name}",
+                type="primary",
+                use_container_width=True,
+                key=f"v3_apply_refinement_{key_suffix}",
+            ):
+                try:
+                    with st.spinner(
+                        f"Isolating and refining the {item_name.lower()}..."
+                    ):
+                        refined, selected_mask = recolor_selected_region(
+                            ai_output,
+                            (roi_x, roi_y, roi_w, roi_h),
+                            chosen_color,
+                        )
+                        st.session_state.refined_output = refined
+                        st.session_state.refinement_mask = selected_mask
+                        st.session_state.refinement_description = (
+                            f"{item_name}: {chosen_color}"
+                        )
+                    st.success(
+                        f"Applied the selected colour to the detected "
+                        f"{item_name.lower()} region."
+                    )
+                except Exception as error:
+                    st.error(
+                        "The selected object could not be isolated cleanly. "
+                        "Try adjusting the rectangle so it surrounds only "
+                        "the item, then apply the colour again."
+                    )
+                    st.caption(str(error))
+
+            if "refined_output" in st.session_state:
+                st.markdown("#### Refined result")
+                st.image(
+                    st.session_state.refined_output,
+                    caption=st.session_state.get(
+                        "refinement_description", "Refined colour result"
+                    ),
+                    width="stretch",
                 )
-            else:
-                st.info("Please colorize the currently selected photograph again.")
+                reset_col, _ = st.columns([1, 2])
+                with reset_col:
+                    if st.button(
+                        "Reset to AI result",
+                        key=f"v3_reset_refinement_{key_suffix}",
+                        use_container_width=True,
+                    ):
+                        st.session_state.pop("refined_output", None)
+                        st.session_state.pop("refinement_mask", None)
+                        st.session_state.pop("refinement_description", None)
+                        st.rerun()
+
+            # Always download the latest version (refined if available).
+            final_output = st.session_state.get("refined_output", ai_output)
+            result_buffer = BytesIO()
+            Image.fromarray(final_output).save(
+                result_buffer, format="PNG", optimize=True
+            )
+            st.download_button(
+                "↓ Download Colorized Photograph",
+                data=result_buffer.getvalue(),
+                file_name="colorizeai_v3_result.png",
+                mime="image/png",
+                use_container_width=True,
+                key=f"v3_download_result_{key_suffix}",
+            )
 
     st.markdown(
         "<p style='text-align:center;color:#716781 !important;margin-top:40px;'>"
         "AI-generated colours are interpretations and may not exactly match "
-        "the original photograph. Small accessories and fine details can be "
-        "ambiguous to an AI model.</p>",
+        "the original photograph. Region refinement uses automatic foreground "
+        "selection and may need a tighter selection for small accessories.</p>",
         unsafe_allow_html=True,
     )
 
