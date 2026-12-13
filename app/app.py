@@ -293,6 +293,110 @@ def inject_global_css():
             margin-top: -2px;
         }
 
+        /* Faded monochrome memory-gallery drifting behind every page. */
+        .memory-gallery {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            perspective: 1100px;
+            opacity: .58;
+        }
+        .memory-frame {
+            position: absolute;
+            width: clamp(118px, 14vw, 205px);
+            aspect-ratio: 3 / 4;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 13px;
+            background: linear-gradient(145deg,
+                rgba(255,255,255,.18), rgba(155,155,155,.035));
+            box-shadow: 0 24px 70px rgba(0,0,0,.22),
+                        inset 0 0 28px rgba(255,255,255,.08);
+            backdrop-filter: blur(2px);
+            transform-style: preserve-3d;
+            filter: grayscale(1);
+            opacity: .13;
+            overflow: hidden;
+        }
+        .memory-frame::before {
+            content: "";
+            position: absolute;
+            inset: 8% 8% 19%;
+            border-radius: 8px;
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.92) 0 13%, transparent 14%),
+                radial-gradient(ellipse at 50% 76%, rgba(220,220,220,.9) 0 29%, transparent 30%),
+                radial-gradient(ellipse at 50% 48%, rgba(160,160,160,.72) 0 22%, transparent 23%),
+                linear-gradient(150deg, #777 0%, #282828 46%, #b8b8b8 100%);
+            filter: grayscale(1) contrast(.82);
+            opacity: .78;
+        }
+        .memory-frame::after {
+            content: "A MEMORY IN TIME";
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            bottom: 7%;
+            color: rgba(255,255,255,.7);
+            font: 700 7px/1.2 'DM Sans', sans-serif;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .memory-frame.frame-one {
+            left: -2.5%;
+            top: 20%;
+            transform: rotateY(22deg) rotateZ(-10deg);
+            animation: memoryDriftOne 24s ease-in-out infinite;
+        }
+        .memory-frame.frame-two {
+            right: -2%;
+            top: 42%;
+            width: clamp(130px, 16vw, 225px);
+            transform: rotateY(-24deg) rotateZ(9deg);
+            animation: memoryDriftTwo 28s ease-in-out infinite;
+        }
+        .memory-frame.frame-three {
+            left: 18%;
+            bottom: -24%;
+            width: clamp(105px, 12vw, 165px);
+            transform: rotateX(12deg) rotateZ(7deg);
+            opacity: .075;
+            animation: memoryDriftThree 32s ease-in-out infinite;
+        }
+        @keyframes memoryDriftOne {
+            0%, 100% { translate: 0 0; rotate: 0deg; }
+            50% { translate: 22px -28px; rotate: 4deg; }
+        }
+        @keyframes memoryDriftTwo {
+            0%, 100% { translate: 0 0; rotate: 0deg; }
+            50% { translate: -26px 24px; rotate: -5deg; }
+        }
+        @keyframes memoryDriftThree {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 18px -32px; }
+        }
+
+        /* The upload/camera panels lift gently in 3D when hovered. */
+        div[data-testid="stFileUploader"],
+        div[data-testid="stCameraInput"] {
+            transform: perspective(1000px) rotateX(0deg);
+            transform-origin: center;
+            transition: transform .35s ease, box-shadow .35s ease,
+                        border-color .35s ease;
+            box-shadow: 0 15px 38px rgba(0,0,0,.16);
+        }
+        div[data-testid="stFileUploader"]:hover,
+        div[data-testid="stCameraInput"]:hover {
+            transform: perspective(1000px) rotateX(2deg) translateY(-4px);
+            box-shadow: 0 22px 48px rgba(0,0,0,.25);
+            border-color: rgba(204,184,255,.75) !important;
+        }
+        .stApp .block-container {
+            position: relative;
+            z-index: 1;
+        }
+
         /* Keep all labels and helper text readable on both page themes. */
         .stApp [data-testid="stWidgetLabel"] p,
         .stApp [data-testid="stMarkdownContainer"] p,
@@ -570,6 +674,18 @@ def recolor_selected_region(image_rgb, rect, target_hex, iterations=5):
 # ============================================================
 
 inject_global_css()
+
+# Decorative monochrome photo memories in the background on every page.
+st.markdown(
+    """
+    <div class="memory-gallery" aria-hidden="true">
+        <div class="memory-frame frame-one"></div>
+        <div class="memory-frame frame-two"></div>
+        <div class="memory-frame frame-three"></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 if "colorizeai_page" not in st.session_state:
     st.session_state.colorizeai_page = "Home"
