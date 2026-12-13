@@ -293,6 +293,151 @@ def inject_global_css():
             margin-top: -2px;
         }
 
+        /* CINEMATIC MONOCHROME 3D PARTICLE UNIVERSE — all pages */
+        .particle-universe {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            perspective: 1000px;
+            background:
+                radial-gradient(ellipse at 50% 46%, rgba(90,83,108,.16), transparent 48%),
+                radial-gradient(ellipse at 8% 80%, rgba(185,185,195,.07), transparent 32%),
+                radial-gradient(ellipse at 92% 20%, rgba(185,185,195,.055), transparent 28%);
+        }
+        .particle-layer {
+            position: absolute;
+            inset: -18%;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .particle-layer::before,
+        .particle-layer::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(245,245,248,.8);
+            box-shadow:
+                -44vw -22vh 0 0 rgba(255,255,255,.42),
+                -38vw 12vh 1px 0 rgba(230,230,235,.32),
+                -32vw -39vh 0 0 rgba(255,255,255,.55),
+                -27vw 28vh 1px 0 rgba(220,220,225,.34),
+                -22vw -8vh 0 0 rgba(255,255,255,.42),
+                -18vw 42vh 1px 0 rgba(230,230,235,.30),
+                -13vw -31vh 0 0 rgba(255,255,255,.55),
+                -8vw 18vh 1px 0 rgba(220,220,225,.34),
+                -3vw -44vh 0 0 rgba(255,255,255,.40),
+                4vw 35vh 1px 0 rgba(235,235,240,.34),
+                9vw -18vh 0 0 rgba(255,255,255,.52),
+                14vw 7vh 1px 0 rgba(220,220,225,.30),
+                20vw -35vh 0 0 rgba(255,255,255,.46),
+                25vw 26vh 1px 0 rgba(230,230,235,.38),
+                31vw -4vh 0 0 rgba(255,255,255,.52),
+                37vw 39vh 1px 0 rgba(220,220,225,.32),
+                43vw -27vh 0 0 rgba(255,255,255,.48),
+                47vw 10vh 1px 0 rgba(230,230,235,.34),
+                -47vw 43vh 0 0 rgba(255,255,255,.34),
+                -40vw -45vh 1px 0 rgba(220,220,225,.38),
+                -34vw 2vh 0 0 rgba(255,255,255,.46),
+                -29vw -18vh 1px 0 rgba(230,230,235,.30),
+                -24vw 45vh 0 0 rgba(255,255,255,.45),
+                -19vw -48vh 1px 0 rgba(220,220,225,.32),
+                -14vw 9vh 0 0 rgba(255,255,255,.48),
+                -9vw -27vh 1px 0 rgba(230,230,235,.34),
+                -4vw 47vh 0 0 rgba(255,255,255,.38),
+                2vw -7vh 1px 0 rgba(220,220,225,.36),
+                7vw 45vh 0 0 rgba(255,255,255,.48),
+                12vw -43vh 1px 0 rgba(230,230,235,.32),
+                17vw 18vh 0 0 rgba(255,255,255,.42),
+                22vw -13vh 1px 0 rgba(220,220,225,.34),
+                28vw 47vh 0 0 rgba(255,255,255,.44),
+                33vw -42vh 1px 0 rgba(230,230,235,.32),
+                39vw 18vh 0 0 rgba(255,255,255,.48),
+                45vw -46vh 1px 0 rgba(220,220,225,.32);
+            animation: particleTravel 34s linear infinite;
+        }
+        .particle-layer::after {
+            width: 2px;
+            height: 2px;
+            opacity: .55;
+            filter: blur(.35px);
+            transform: translate3d(18px, 12px, -130px) scale(1.45);
+            animation: particleTravelReverse 48s linear infinite;
+        }
+        .particle-layer.layer-near {
+            transform: translateZ(120px) scale(1.12);
+            opacity: .45;
+        }
+        .particle-layer.layer-mid {
+            transform: translateZ(-80px) scale(.92);
+            opacity: .35;
+            filter: blur(.35px);
+        }
+        .particle-layer.layer-far {
+            transform: translateZ(-240px) scale(.78);
+            opacity: .25;
+            filter: blur(1px);
+        }
+        .particle-haze {
+            position: absolute;
+            left: -15%;
+            right: -15%;
+            bottom: -25%;
+            height: 58%;
+            opacity: .23;
+            filter: blur(2px);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(235,235,240,.45), transparent 4%),
+                repeating-linear-gradient(166deg,
+                    transparent 0 7px,
+                    rgba(255,255,255,.075) 8px,
+                    transparent 10px 16px);
+            transform: perspective(650px) rotateX(62deg);
+            animation: particleHazeFlow 22s ease-in-out infinite alternate;
+        }
+        .particle-violet-orbit {
+            position: absolute;
+            width: min(56vw, 650px);
+            height: min(56vw, 650px);
+            min-width: 280px;
+            min-height: 280px;
+            left: 50%;
+            top: 48%;
+            border: 1px solid rgba(190,174,235,.075);
+            border-radius: 50%;
+            transform: translate(-50%,-50%) rotateX(72deg) rotateZ(-18deg);
+            box-shadow: 0 0 80px rgba(143,112,205,.045),
+                        inset 0 0 60px rgba(180,160,225,.035);
+            animation: orbitFloat 28s ease-in-out infinite alternate;
+        }
+        @keyframes particleTravel {
+            0% { transform: translate3d(0,0,0) rotateX(0deg); }
+            50% { transform: translate3d(-2.5vw,-3vh,35px) rotateX(3deg); }
+            100% { transform: translate3d(0,0,0) rotateX(0deg); }
+        }
+        @keyframes particleTravelReverse {
+            0% { translate: 0 0; }
+            50% { translate: 1.8vw 2vh; }
+            100% { translate: 0 0; }
+        }
+        @keyframes particleHazeFlow {
+            from { transform: perspective(650px) rotateX(62deg) translateX(-2%); }
+            to { transform: perspective(650px) rotateX(62deg) translateX(3%); }
+        }
+        @keyframes orbitFloat {
+            from { rotate: -5deg; scale: .96; }
+            to { rotate: 5deg; scale: 1.04; }
+        }
+        .stApp .block-container {
+            position: relative;
+            z-index: 1;
+        }
+
         /* Faded monochrome memory-gallery drifting behind every page. */
         .memory-gallery {
             position: fixed;
@@ -575,6 +720,17 @@ def inject_global_css():
             color: #30264A !important;
         }
         @media (max-width: 640px) {
+            .particle-layer.layer-near { opacity: .28; }
+            .particle-layer.layer-mid { opacity: .22; }
+            .particle-layer.layer-far { opacity: .16; }
+            .particle-violet-orbit { opacity: .45; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .particle-layer, .particle-haze, .particle-violet-orbit {
+                animation: none !important;
+            }
+        }
+        @media (max-width: 640px) {
             .block-container { padding-left: 1rem; padding-right: 1rem; }
             .hero-title { letter-spacing: -1px; }
             .prism-stage { height: 145px; }
@@ -838,13 +994,15 @@ def recolor_selected_region(image_rgb, rect, target_hex, iterations=5):
 
 inject_global_css()
 
-# Decorative monochrome photo memories in the background on every page.
+# Cinematic 3D monochrome particle universe behind every page.
 st.markdown(
     """
-    <div class="memory-gallery" aria-hidden="true">
-        <div class="memory-frame frame-one"></div>
-        <div class="memory-frame frame-two"></div>
-        <div class="memory-frame frame-three"></div>
+    <div class="particle-universe" aria-hidden="true">
+        <div class="particle-layer layer-far"></div>
+        <div class="particle-layer layer-mid"></div>
+        <div class="particle-layer layer-near"></div>
+        <div class="particle-haze"></div>
+        <div class="particle-violet-orbit"></div>
     </div>
     """,
     unsafe_allow_html=True,
