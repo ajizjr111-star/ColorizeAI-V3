@@ -191,12 +191,12 @@ def inject_global_css():
             to   { opacity: 1; transform: translateY(0); }
         }
         .brand {
-            text-shadow: 0 0 22px rgba(166,138,255,.22);
+            text-shadow: 0 0 22px rgba(220,225,232,.18);
             animation: brandGlow 4s ease-in-out infinite;
         }
         @keyframes brandGlow {
-            0%, 100% { text-shadow: 0 0 12px rgba(166,138,255,.16); }
-            50%      { text-shadow: 0 0 25px rgba(166,138,255,.48); }
+            0%, 100% { text-shadow: 0 0 12px rgba(220,225,232,.14); }
+            50%      { text-shadow: 0 0 25px rgba(245,247,250,.32); }
         }
         .hero-title {
             animation: heroRise 1s cubic-bezier(.2,.75,.25,1) both,
@@ -268,9 +268,9 @@ def inject_global_css():
             inset: 0;
             border: 1px solid rgba(255,255,255,.72);
             background: linear-gradient(135deg,
-                rgba(197,174,255,.82), rgba(112,78,190,.48));
+                rgba(220,224,230,.72), rgba(95,101,110,.45));
             box-shadow: inset 0 0 24px rgba(255,255,255,.22),
-                        0 0 24px rgba(161,126,255,.16);
+                        0 0 24px rgba(225,230,238,.12);
             backdrop-filter: blur(5px);
         }
         .prism-face.front  { transform: translateZ(41px); }
@@ -285,7 +285,7 @@ def inject_global_css():
             100% { transform: rotateX(-22deg) rotateY(360deg) rotateZ(0deg); }
         }
         .prism-caption {
-            color: #CFC2F3;
+            color: #C8CBD1;
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 3px;
@@ -302,9 +302,9 @@ def inject_global_css():
             pointer-events: none;
             perspective: 1000px;
             background:
-                radial-gradient(ellipse at 50% 46%, rgba(90,83,108,.16), transparent 48%),
-                radial-gradient(ellipse at 8% 80%, rgba(185,185,195,.07), transparent 32%),
-                radial-gradient(ellipse at 92% 20%, rgba(185,185,195,.055), transparent 28%);
+                radial-gradient(ellipse at 50% 46%, rgba(205,210,218,.075), transparent 48%),
+                radial-gradient(ellipse at 8% 80%, rgba(220,222,226,.065), transparent 32%),
+                radial-gradient(ellipse at 92% 20%, rgba(220,222,226,.05), transparent 28%);
         }
         .particle-layer {
             position: absolute;
@@ -469,21 +469,99 @@ def inject_global_css():
             to { translate: 2% -3%; }
         }
 
-        .particle-violet-orbit {
+        /* New signature 3D animation: slowly rotating chrome orbital sculpture. */
+        .chrome-sculpture {
             position: absolute;
-            width: min(56vw, 650px);
-            height: min(56vw, 650px);
-            min-width: 280px;
-            min-height: 280px;
+            width: min(52vw, 620px);
+            height: min(52vw, 620px);
+            min-width: 300px;
+            min-height: 300px;
             left: 50%;
             top: 48%;
-            border: 1px solid rgba(190,174,235,.075);
-            border-radius: 50%;
-            transform: translate(-50%,-50%) rotateX(72deg) rotateZ(-18deg);
-            box-shadow: 0 0 80px rgba(143,112,205,.045),
-                        inset 0 0 60px rgba(180,160,225,.035);
-            animation: orbitFloat 28s ease-in-out infinite alternate;
+            transform: translate(-50%,-50%);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            opacity: .24;
+            filter: drop-shadow(0 0 34px rgba(220,225,235,.11));
         }
+        .chrome-core {
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            left: 36%;
+            top: 36%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 32% 27%, #FFFFFF 0%, #C9CDD3 8%, #555B64 24%, #171A20 47%, #B8BEC7 62%, #30343B 77%, #08090C 100%);
+            box-shadow:
+                inset -13px -17px 28px rgba(0,0,0,.78),
+                inset 8px 7px 16px rgba(255,255,255,.55),
+                0 0 48px rgba(225,230,238,.16);
+            animation: chromePulse 9s ease-in-out infinite alternate;
+        }
+        .chrome-ring {
+            position: absolute;
+            left: 9%;
+            top: 34%;
+            width: 82%;
+            height: 32%;
+            border: 2px solid rgba(232,236,242,.68);
+            border-radius: 50%;
+            box-shadow:
+                0 0 8px rgba(255,255,255,.25),
+                inset 0 0 10px rgba(255,255,255,.12);
+            transform-style: preserve-3d;
+        }
+        .chrome-ring.ring-a {
+            transform: rotateX(68deg) rotateZ(-24deg);
+            animation: chromeRingA 28s linear infinite;
+        }
+        .chrome-ring.ring-b {
+            border-color: rgba(170,178,190,.58);
+            transform: rotateX(68deg) rotateZ(56deg) rotateY(28deg);
+            animation: chromeRingB 34s linear infinite reverse;
+        }
+        .chrome-ring.ring-c {
+            left: 20%;
+            top: 20%;
+            width: 60%;
+            height: 60%;
+            border-color: rgba(245,247,250,.32);
+            transform: rotateY(72deg) rotateX(18deg);
+            animation: chromeRingC 40s linear infinite;
+        }
+        .chrome-glint {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            left: 50%;
+            top: 18%;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 0 14px 5px rgba(255,255,255,.32);
+            animation: glintOrbit 12s ease-in-out infinite alternate;
+        }
+        @keyframes chromeRingA {
+            from { rotate: 0deg; }
+            to { rotate: 360deg; }
+        }
+        @keyframes chromeRingB {
+            from { rotate: 0deg; }
+            to { rotate: -360deg; }
+        }
+        @keyframes chromeRingC {
+            from { transform: rotateY(72deg) rotateX(18deg) rotateZ(0deg); }
+            to { transform: rotateY(72deg) rotateX(18deg) rotateZ(360deg); }
+        }
+        @keyframes chromePulse {
+            from { scale: .92; filter: brightness(.85); }
+            to { scale: 1.08; filter: brightness(1.15); }
+        }
+        @keyframes glintOrbit {
+            from { translate: -95px 25px; opacity: .35; }
+            to { translate: 105px -18px; opacity: .9; }
+        }
+
         @keyframes particleTravel {
             0% { transform: translate3d(0,0,0) rotateX(0deg); }
             50% { transform: translate3d(-2.5vw,-3vh,35px) rotateX(3deg); }
@@ -716,7 +794,7 @@ def inject_global_css():
             font-weight:600;
             letter-spacing:.2px;
         }
-        .upload-feature-pill span { color:#C8ADFF; }
+        .upload-feature-pill span { color:#D4D7DC; }
         div[data-testid="stFileUploader"] {
             padding:0 !important;
             margin-top:8px;
@@ -795,10 +873,10 @@ def inject_global_css():
             .particle-layer.layer-near { opacity: .28; }
             .particle-layer.layer-mid { opacity: .22; }
             .particle-layer.layer-far { opacity: .16; }
-            .particle-violet-orbit { opacity: .45; }
+            .chrome-sculpture { opacity: .16; transform: translate(-50%,-50%) scale(.78); }
         }
         @media (prefers-reduced-motion: reduce) {
-            .particle-layer, .particle-cloud, .particle-haze, .particle-violet-orbit {
+            .particle-layer, .particle-cloud, .particle-haze, .chrome-ring, .chrome-core, .chrome-glint {
                 animation: none !important;
             }
         }
@@ -824,23 +902,21 @@ def inject_global_css():
 
 def apply_page_theme(page):
     """
-    Use one consistent dark-purple theme on Home, Studio and About.
-    The page argument is retained so existing navigation code remains unchanged.
+    Apply one consistent monochrome graphite-and-silver theme on every page.
+    The page argument is retained for compatibility with existing navigation.
     """
     st.markdown(
         """
         <style>
         .stApp {
             background:
-                radial-gradient(ellipse at 50% 0%, rgba(91,65,151,.42) 0%, transparent 48%),
-                linear-gradient(145deg, #101020 0%, #0B0B14 78%) !important;
-            color: #F7F4FF !important;
+                radial-gradient(ellipse at 50% 0%, rgba(185,190,198,.075) 0%, transparent 46%),
+                linear-gradient(145deg, #090A0D 0%, #111318 52%, #08090C 100%) !important;
+            color: #F4F4F5 !important;
         }
-
-        /* Consistent readable typography on every page and after every rerun. */
         .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
         .stApp [data-testid="stMarkdownContainer"] strong {
-            color: #F2EDFF !important;
+            color: #F4F4F5 !important;
             opacity: 1 !important;
         }
         .stApp p, .stApp li, .stApp label,
@@ -848,63 +924,52 @@ def apply_page_theme(page):
         .stApp [data-testid="stWidgetLabel"],
         .stApp [data-testid="stWidgetLabel"] p,
         .stApp .stMarkdown {
-            color: #D8D0EA !important;
+            color: #D0D2D6 !important;
             opacity: 1 !important;
         }
         .stApp [data-testid="stCaptionContainer"] p {
-            color: #C8C0DC !important;
+            color: #B9BDC4 !important;
         }
         .eyebrow {
-            color: #B9A1FF !important;
-            -webkit-text-fill-color: #B9A1FF !important;
+            color: #C5C9D0 !important;
+            -webkit-text-fill-color: #C5C9D0 !important;
         }
         .hero-title {
-            background: linear-gradient(90deg,#FFFFFF,#C8B5FF,#A68AFF);
+            background: linear-gradient(90deg,#FFFFFF,#D5D8DE,#AEB4BD);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .hero-copy { color: #D8D0EA !important; }
+        .hero-copy { color: #D0D2D6 !important; }
 
-        /* Cards use the same dark glass appearance across all sections. */
         .feature-card,
         .about-page .feature-card {
-            background: linear-gradient(
-                145deg, rgba(126,99,193,.20), rgba(255,255,255,.045)
-            ) !important;
-            color: #E7DFFF !important;
-            border: 1px solid rgba(191,168,255,.24) !important;
-            box-shadow: 0 12px 32px rgba(0,0,0,.18);
+            background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018)) !important;
+            color: #E5E7EB !important;
+            border: 1px solid rgba(220,224,230,.18) !important;
+            box-shadow: 0 14px 34px rgba(0,0,0,.28);
         }
-        .feature-card h3,
-        .about-page .feature-card h3 {
-            color: #F0E9FF !important;
-            -webkit-text-fill-color: #F0E9FF !important;
+        .feature-card h3, .about-page .feature-card h3 {
+            color: #F4F4F5 !important;
+            -webkit-text-fill-color: #F4F4F5 !important;
             opacity: 1 !important;
         }
         .feature-card p, .feature-card li,
-        .about-page .feature-card p,
-        .about-page .feature-card li,
-        .about-page .feature-card strong {
-            color: #D8D0EA !important;
-            -webkit-text-fill-color: #D8D0EA !important;
-            opacity: 1 !important;
-        }
-        .about-page h1, .about-page h2, .about-page h3,
-        .about-page h4 {
-            color: #F2EDFF !important;
-            -webkit-text-fill-color: #F2EDFF !important;
-            opacity: 1 !important;
-        }
+        .about-page .feature-card p, .about-page .feature-card li,
+        .about-page .feature-card strong,
         .about-page p, .about-page li, .about-page strong {
-            color: #D8D0EA !important;
-            -webkit-text-fill-color: #D8D0EA !important;
+            color: #D0D2D6 !important;
+            -webkit-text-fill-color: #D0D2D6 !important;
+            opacity: 1 !important;
+        }
+        .about-page h1, .about-page h2, .about-page h3, .about-page h4 {
+            color: #F4F4F5 !important;
+            -webkit-text-fill-color: #F4F4F5 !important;
             opacity: 1 !important;
         }
 
-        /* Inputs, uploaders, menus and sliders remain legible in dark mode. */
         div[data-testid="stFileUploader"] {
-            background: rgba(255,255,255,.055) !important;
-            border: 1.5px dashed #9274D5 !important;
+            background: rgba(255,255,255,.035) !important;
+            border: 1.5px dashed #858B95 !important;
             border-radius: 18px !important;
             padding: 14px !important;
         }
@@ -912,49 +977,45 @@ def apply_page_theme(page):
         div[data-testid="stFileUploader"] span,
         div[data-testid="stFileUploader"] small,
         div[data-testid="stFileUploader"] section {
-            color: #F0E9FF !important;
+            color: #F0F1F3 !important;
         }
         div[data-testid="stFileUploader"] button {
-            background: #6541B8 !important;
+            background: linear-gradient(120deg,#555B65,#858C97) !important;
             color: #FFFFFF !important;
-            border: none !important;
+            border: 1px solid rgba(255,255,255,.2) !important;
             border-radius: 10px !important;
         }
         .stApp input, .stApp textarea,
         .stApp [data-baseweb="select"] input,
         .stApp [data-baseweb="select"] div,
         .stApp [data-baseweb="select"] span {
-            color: #F2EDFF !important;
+            color: #F2F3F5 !important;
         }
         .stApp [data-baseweb="select"] > div {
-            background: #211B35 !important;
-            border-color: #6D579B !important;
+            background: #202329 !important;
+            border-color: #646B75 !important;
         }
         .stApp [data-testid="stRadio"] label,
         .stApp [data-testid="stCheckbox"] label,
         .stApp [data-testid="stSlider"] label {
-            color: #E8E0F7 !important;
+            color: #E3E5E8 !important;
         }
         .stApp [data-testid="stAlert"] {
-            background: rgba(126,99,193,.16) !important;
-            border: 1px solid rgba(191,168,255,.25) !important;
+            background: rgba(255,255,255,.055) !important;
+            border: 1px solid rgba(220,224,230,.2) !important;
             border-radius: 14px !important;
         }
-        .stApp [data-testid="stAlert"] p {
-            color: #F0E9FF !important;
-        }
+        .stApp [data-testid="stAlert"] p { color: #F0F1F3 !important; }
         .stButton > button, .stDownloadButton > button {
-            background: linear-gradient(110deg,#7655D0,#A078E9) !important;
+            background: linear-gradient(115deg,#555B65,#858C97) !important;
             color: #FFFFFF !important;
-            border: 0 !important;
+            border: 1px solid rgba(255,255,255,.22) !important;
         }
         .stButton > button:hover, .stDownloadButton > button:hover {
-            background: #6243B5 !important;
+            background: linear-gradient(115deg,#707782,#A0A6AF) !important;
             color: #FFFFFF !important;
         }
-        .stApp hr {
-            border-color: rgba(191,168,255,.22) !important;
-        }
+        .stApp hr { border-color: rgba(220,224,230,.18) !important; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -1077,7 +1138,13 @@ st.markdown(
         <div class="particle-cloud cloud-two"></div>
         <div class="particle-cloud cloud-three"></div>
         <div class="particle-haze"></div>
-        <div class="particle-violet-orbit"></div>
+        <div class="chrome-sculpture">
+            <div class="chrome-ring ring-a"></div>
+            <div class="chrome-ring ring-b"></div>
+            <div class="chrome-ring ring-c"></div>
+            <div class="chrome-core"></div>
+            <div class="chrome-glint"></div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -1174,7 +1241,7 @@ if page == "Home":
             st.markdown(
                 f"""
                 <div class="feature-card">
-                    <div style="font-size:30px;color:#B9A1FF;">{symbol}</div>
+                    <div style="font-size:30px;color:#D1D4DA;">{symbol}</div>
                     <h3>{title}</h3>
                     <p>{description}</p>
                 </div>
@@ -1199,7 +1266,7 @@ if page == "Home":
             st.markdown(
                 f"""
                 <div class="feature-card">
-                    <div style="font-size:30px;color:#B9A1FF;font-weight:800;">{num}</div>
+                    <div style="font-size:30px;color:#D1D4DA;font-weight:800;">{num}</div>
                     <h3>{title}</h3><p>{desc}</p>
                 </div>
                 """,
@@ -1623,8 +1690,8 @@ elif page == "About":
             opacity: 1 !important;
         }
         .stApp .about-page .eyebrow {
-            color: #B9A1FF !important;
-            -webkit-text-fill-color: #B9A1FF !important;
+            color: #D1D4DA !important;
+            -webkit-text-fill-color: #D1D4DA !important;
         }
         </style>
         """,
