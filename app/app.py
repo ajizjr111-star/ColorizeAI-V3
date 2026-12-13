@@ -162,6 +162,146 @@ def inject_global_css():
             border: 0;
             border-top: 1px solid rgba(150,130,190,.25);
         }
+
+        /* Consistent motion and depth across Home, Studio and About. */
+        .stApp .block-container {
+            animation: pageReveal .7s ease both;
+        }
+        @keyframes pageReveal {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .brand {
+            text-shadow: 0 0 22px rgba(166,138,255,.22);
+            animation: brandGlow 4s ease-in-out infinite;
+        }
+        @keyframes brandGlow {
+            0%, 100% { text-shadow: 0 0 12px rgba(166,138,255,.16); }
+            50%      { text-shadow: 0 0 25px rgba(166,138,255,.48); }
+        }
+        .hero-title {
+            animation: heroRise 1s cubic-bezier(.2,.75,.25,1) both,
+                       titleShimmer 7s ease-in-out 1s infinite;
+            background-size: 200% auto;
+        }
+        @keyframes heroRise {
+            from { opacity: 0; transform: translateY(24px) scale(.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes titleShimmer {
+            0%, 100% { background-position: 0% center; }
+            50%      { background-position: 100% center; }
+        }
+        .feature-card {
+            transform-style: preserve-3d;
+            transition: transform .35s ease, box-shadow .35s ease,
+                        border-color .35s ease;
+            box-shadow: 0 12px 32px rgba(34,20,70,.08);
+            animation: cardEnter .75s ease both;
+        }
+        .feature-card:hover {
+            transform: perspective(900px) rotateX(3deg) rotateY(-3deg)
+                       translateY(-7px);
+            box-shadow: 0 22px 45px rgba(75,48,130,.18);
+        }
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .stButton > button, .stDownloadButton > button {
+            transition: transform .25s ease, box-shadow .25s ease,
+                        filter .25s ease !important;
+            box-shadow: 0 7px 20px rgba(91,61,160,.16);
+        }
+        .stButton > button:hover, .stDownloadButton > button:hover {
+            transform: translateY(-3px) scale(1.01) !important;
+            box-shadow: 0 12px 26px rgba(91,61,160,.28);
+            filter: brightness(1.06);
+        }
+        div[data-testid="stImage"] img {
+            transition: transform .35s ease, box-shadow .35s ease;
+        }
+        div[data-testid="stImage"] img:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 34px rgba(49,31,91,.14);
+        }
+
+        /* CSS-only 3D prism: no new package, model, or external service. */
+        .prism-stage {
+            height: 180px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 850px;
+            margin: -2px auto 8px;
+            overflow: visible;
+        }
+        .prism {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            transform-style: preserve-3d;
+            animation: prismRotate 13s linear infinite;
+        }
+        .prism-face {
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,.72);
+            background: linear-gradient(135deg,
+                rgba(197,174,255,.82), rgba(112,78,190,.48));
+            box-shadow: inset 0 0 24px rgba(255,255,255,.22),
+                        0 0 24px rgba(161,126,255,.16);
+            backdrop-filter: blur(5px);
+        }
+        .prism-face.front  { transform: translateZ(41px); }
+        .prism-face.back   { transform: rotateY(180deg) translateZ(41px); }
+        .prism-face.right  { transform: rotateY(90deg) translateZ(41px); }
+        .prism-face.left   { transform: rotateY(-90deg) translateZ(41px); }
+        .prism-face.top    { transform: rotateX(90deg) translateZ(41px); }
+        .prism-face.bottom { transform: rotateX(-90deg) translateZ(41px); }
+        @keyframes prismRotate {
+            0%   { transform: rotateX(-22deg) rotateY(0deg) rotateZ(0deg); }
+            50%  { transform: rotateX(22deg) rotateY(180deg) rotateZ(12deg); }
+            100% { transform: rotateX(-22deg) rotateY(360deg) rotateZ(0deg); }
+        }
+        .prism-caption {
+            color: #CFC2F3;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-top: -2px;
+        }
+
+        /* Keep all labels and helper text readable on both page themes. */
+        .stApp [data-testid="stWidgetLabel"] p,
+        .stApp [data-testid="stMarkdownContainer"] p,
+        .stApp [data-testid="stCaptionContainer"] {
+            opacity: 1 !important;
+        }
+        .stApp input, .stApp textarea,
+        .stApp [data-baseweb="select"] * {
+            color: #30264A !important;
+        }
+        .stApp div[data-testid="stFileUploader"] section,
+        .stApp div[data-testid="stFileUploader"] small {
+            color: #30264A !important;
+        }
+        @media (max-width: 640px) {
+            .block-container { padding-left: 1rem; padding-right: 1rem; }
+            .hero-title { letter-spacing: -1px; }
+            .prism-stage { height: 145px; }
+            .feature-card { min-height: 150px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -259,6 +399,22 @@ def apply_page_theme(page):
                 color: #FFFFFF !important;
             }
             div[data-testid="stAlert"] { border-radius: 14px !important; }
+            .stApp .stMarkdown p,
+            .stApp .stMarkdown li,
+            .stApp [data-testid="stWidgetLabel"],
+            .stApp [data-testid="stWidgetLabel"] p,
+            .stApp [data-testid="stCaptionContainer"],
+            .stApp [data-testid="stRadio"] label,
+            .stApp [data-testid="stSelectbox"] label,
+            .stApp [data-testid="stSlider"] label {
+                color: #403957 !important;
+                opacity: 1 !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+                color: #30204F !important;
+                opacity: 1 !important;
+            }
+            .stApp [data-testid="stAlert"] p { color: #30264A !important; }
             </style>
             """,
             unsafe_allow_html=True,
@@ -402,6 +558,17 @@ if page == "Home":
         """
         <div style="text-align:center;padding:72px 12px 45px;">
             <div class="eyebrow">✦ THE AI PHOTOGRAPHY STUDIO ✦</div>
+            <div class="prism-stage" aria-hidden="true">
+                <div class="prism">
+                    <div class="prism-face front"></div>
+                    <div class="prism-face back"></div>
+                    <div class="prism-face right"></div>
+                    <div class="prism-face left"></div>
+                    <div class="prism-face top"></div>
+                    <div class="prism-face bottom"></div>
+                </div>
+            </div>
+            <div class="prism-caption">MEMORIES · REIMAGINED · IN COLOUR</div>
             <div class="hero-title" style="margin:18px 0 20px;">
                 Bring Memories<br>Back to Life.
             </div>
@@ -873,6 +1040,12 @@ elif page == "About":
         .stApp .about-page .eyebrow {
             color: #7651C9 !important;
             -webkit-text-fill-color: #7651C9 !important;
+        }
+        .stApp .about-page p,
+        .stApp .about-page li {
+            color: #403957 !important;
+            -webkit-text-fill-color: #403957 !important;
+            opacity: 1 !important;
         }
         </style>
         """,
