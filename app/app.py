@@ -101,7 +101,26 @@ def inject_global_css():
             padding-top: 1.4rem;
             padding-bottom: 4rem;
         }
-        #MainMenu, footer { visibility: hidden; }
+        /* Remove Streamlit's dark top header/toolbar strip. */
+        header[data-testid="stHeader"] {
+            display: none !important;
+            height: 0 !important;
+            min-height: 0 !important;
+        }
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"],
+        #MainMenu,
+        footer {
+            display: none !important;
+            height: 0 !important;
+        }
+        /* Remove the blank space normally reserved for the hidden header. */
+        .stAppViewContainer > .main {
+            padding-top: 0 !important;
+        }
+        .stAppViewContainer .main .block-container {
+            padding-top: 1.4rem !important;
+        }
         .stButton > button, .stDownloadButton > button {
             border-radius: 12px;
             min-height: 44px;
@@ -309,117 +328,142 @@ def inject_global_css():
 
 
 def apply_page_theme(page):
-    if page in ("Home", "About"):
-        st.markdown(
-            """
-            <style>
-            .stApp {
-                background:
-                    radial-gradient(ellipse at 50% 0%, #30265C 0%, transparent 48%),
-                    linear-gradient(145deg, #101020, #0B0B14 78%) !important;
-                color: #F7F4FF !important;
-            }
-            .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
-                color: #F2EDFF !important;
-            }
-            .stApp p, .stApp label, .stApp [data-testid="stCaptionContainer"] {
-                color: #C8C0DC !important;
-            }
-            .eyebrow { color: #B9A1FF !important; }
-            .hero-title {
-                background: linear-gradient(90deg,#FFFFFF,#C8B5FF,#A68AFF);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-            }
-            .hero-copy { color: #C9C1DC !important; }
-            .feature-card {
-                background: linear-gradient(145deg,rgba(126,99,193,.19),rgba(255,255,255,.035));
-                border: 1px solid rgba(191,168,255,.22);
-            }
-            .feature-card h3 { color: #F0E9FF !important; }
-            .feature-card p { color: #C8C0DC !important; }
-            div[data-testid="stRadio"] label { color: #F0E9FF !important; }
-            .stButton > button, .stDownloadButton > button {
-                background: linear-gradient(110deg,#7655D0,#A078E9) !important;
-                color: white !important;
-                border: 0 !important;
-            }
-            .stButton > button:hover, .stDownloadButton > button:hover {
-                background: #6243B5 !important;
-                color: white !important;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            """
-            <style>
-            .stApp {
-                background: linear-gradient(135deg,#F8F6FF 0%,#F0EBFF 55%,#FAF9FF 100%) !important;
-                color: #30264A !important;
-            }
-            .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
-                color: #30204F !important;
-                opacity: 1 !important;
-            }
-            .stApp p, .stApp label, .stApp [data-testid="stCaptionContainer"] {
-                color: #403957 !important;
-            }
-            .eyebrow { color: #7651C9 !important; }
-            div[data-testid="stRadio"] label {
-                color: #30264A !important;
-                font-weight: 700 !important;
-            }
-            div[data-testid="stFileUploader"] {
-                background: #FFFFFF !important;
-                border: 1.5px dashed #A58AE8 !important;
-                border-radius: 20px !important;
-                padding: 18px !important;
-            }
-            div[data-testid="stFileUploader"] label,
-            div[data-testid="stFileUploader"] span,
-            div[data-testid="stFileUploader"] small {
-                color: #30264A !important;
-            }
-            div[data-testid="stFileUploader"] button {
-                background: #6541B8 !important;
-                color: #FFFFFF !important;
-                border: none !important;
-                border-radius: 10px !important;
-            }
-            .stButton > button, .stDownloadButton > button {
-                background: linear-gradient(110deg,#6944BD,#9268DF) !important;
-                color: #FFFFFF !important;
-                border: none !important;
-            }
-            .stButton > button:hover, .stDownloadButton > button:hover {
-                background: #54349E !important;
-                color: #FFFFFF !important;
-            }
-            div[data-testid="stAlert"] { border-radius: 14px !important; }
-            .stApp .stMarkdown p,
-            .stApp .stMarkdown li,
-            .stApp [data-testid="stWidgetLabel"],
-            .stApp [data-testid="stWidgetLabel"] p,
-            .stApp [data-testid="stCaptionContainer"],
-            .stApp [data-testid="stRadio"] label,
-            .stApp [data-testid="stSelectbox"] label,
-            .stApp [data-testid="stSlider"] label {
-                color: #403957 !important;
-                opacity: 1 !important;
-            }
-            .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
-                color: #30204F !important;
-                opacity: 1 !important;
-            }
-            .stApp [data-testid="stAlert"] p { color: #30264A !important; }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
+    """
+    Use one consistent dark-purple theme on Home, Studio and About.
+    The page argument is retained so existing navigation code remains unchanged.
+    """
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(91,65,151,.42) 0%, transparent 48%),
+                linear-gradient(145deg, #101020 0%, #0B0B14 78%) !important;
+            color: #F7F4FF !important;
+        }
 
+        /* Consistent readable typography on every page and after every rerun. */
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
+        .stApp [data-testid="stMarkdownContainer"] strong {
+            color: #F2EDFF !important;
+            opacity: 1 !important;
+        }
+        .stApp p, .stApp li, .stApp label,
+        .stApp [data-testid="stCaptionContainer"],
+        .stApp [data-testid="stWidgetLabel"],
+        .stApp [data-testid="stWidgetLabel"] p,
+        .stApp .stMarkdown {
+            color: #D8D0EA !important;
+            opacity: 1 !important;
+        }
+        .stApp [data-testid="stCaptionContainer"] p {
+            color: #C8C0DC !important;
+        }
+        .eyebrow {
+            color: #B9A1FF !important;
+            -webkit-text-fill-color: #B9A1FF !important;
+        }
+        .hero-title {
+            background: linear-gradient(90deg,#FFFFFF,#C8B5FF,#A68AFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-copy { color: #D8D0EA !important; }
+
+        /* Cards use the same dark glass appearance across all sections. */
+        .feature-card,
+        .about-page .feature-card {
+            background: linear-gradient(
+                145deg, rgba(126,99,193,.20), rgba(255,255,255,.045)
+            ) !important;
+            color: #E7DFFF !important;
+            border: 1px solid rgba(191,168,255,.24) !important;
+            box-shadow: 0 12px 32px rgba(0,0,0,.18);
+        }
+        .feature-card h3,
+        .about-page .feature-card h3 {
+            color: #F0E9FF !important;
+            -webkit-text-fill-color: #F0E9FF !important;
+            opacity: 1 !important;
+        }
+        .feature-card p, .feature-card li,
+        .about-page .feature-card p,
+        .about-page .feature-card li,
+        .about-page .feature-card strong {
+            color: #D8D0EA !important;
+            -webkit-text-fill-color: #D8D0EA !important;
+            opacity: 1 !important;
+        }
+        .about-page h1, .about-page h2, .about-page h3,
+        .about-page h4 {
+            color: #F2EDFF !important;
+            -webkit-text-fill-color: #F2EDFF !important;
+            opacity: 1 !important;
+        }
+        .about-page p, .about-page li, .about-page strong {
+            color: #D8D0EA !important;
+            -webkit-text-fill-color: #D8D0EA !important;
+            opacity: 1 !important;
+        }
+
+        /* Inputs, uploaders, menus and sliders remain legible in dark mode. */
+        div[data-testid="stFileUploader"] {
+            background: rgba(255,255,255,.055) !important;
+            border: 1.5px dashed #9274D5 !important;
+            border-radius: 18px !important;
+            padding: 14px !important;
+        }
+        div[data-testid="stFileUploader"] label,
+        div[data-testid="stFileUploader"] span,
+        div[data-testid="stFileUploader"] small,
+        div[data-testid="stFileUploader"] section {
+            color: #F0E9FF !important;
+        }
+        div[data-testid="stFileUploader"] button {
+            background: #6541B8 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+        }
+        .stApp input, .stApp textarea,
+        .stApp [data-baseweb="select"] input,
+        .stApp [data-baseweb="select"] div,
+        .stApp [data-baseweb="select"] span {
+            color: #F2EDFF !important;
+        }
+        .stApp [data-baseweb="select"] > div {
+            background: #211B35 !important;
+            border-color: #6D579B !important;
+        }
+        .stApp [data-testid="stRadio"] label,
+        .stApp [data-testid="stCheckbox"] label,
+        .stApp [data-testid="stSlider"] label {
+            color: #E8E0F7 !important;
+        }
+        .stApp [data-testid="stAlert"] {
+            background: rgba(126,99,193,.16) !important;
+            border: 1px solid rgba(191,168,255,.25) !important;
+            border-radius: 14px !important;
+        }
+        .stApp [data-testid="stAlert"] p {
+            color: #F0E9FF !important;
+        }
+        .stButton > button, .stDownloadButton > button {
+            background: linear-gradient(110deg,#7655D0,#A078E9) !important;
+            color: #FFFFFF !important;
+            border: 0 !important;
+        }
+        .stButton > button:hover, .stDownloadButton > button:hover {
+            background: #6243B5 !important;
+            color: #FFFFFF !important;
+        }
+        .stApp hr {
+            border-color: rgba(191,168,255,.22) !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def estimate_region_color(image_rgb, x, y, width, height):
@@ -719,10 +763,10 @@ elif page == "Studio":
                 margin-top:18px;
                 box-shadow:0 8px 28px rgba(64,42,110,.05);">
                 <div style="font-size:42px;color:#7651C9;">✧</div>
-                <h3 style="color:#30204F !important;margin:10px 0;">
+                <h3 style="color:#F2EDFF !important;margin:10px 0;">
                     Ready to bring your memories to life?
                 </h3>
-                <p style="color:#625873 !important;">{empty_message}</p>
+                <p style="color:#D8D0EA !important;">{empty_message}</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -909,7 +953,7 @@ elif page == "Studio":
             st.markdown(
                 f"""
                 <div style="display:flex;align-items:center;gap:12px;
-                            background:#FFFFFF;border:1px solid #E3DAF7;
+                            background:rgba(126,99,193,.16);border:1px solid rgba(191,168,255,.24);
                             border-radius:12px;padding:10px 14px;">
                     <div style="width:34px;height:34px;border-radius:8px;
                                 background:{predicted_hex};
@@ -1010,42 +1054,32 @@ elif page == "Studio":
 # ============================================================
 
 elif page == "About":
-    # Force readable dark typography on the light About-page cards.
-    # This scoped CSS overrides any dark-theme styles retained by Streamlit.
+    # Keep About cards consistent with the site's dark-purple theme.
     st.markdown(
         """
         <style>
         .stApp .about-page .feature-card {
-            background: #FFFFFF !important;
-            color: #30264A !important;
-            border: 1px solid #E3DAF7 !important;
+            background: linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045)) !important;
+            border: 1px solid rgba(191,168,255,.24) !important;
         }
         .stApp .about-page .feature-card h3,
         .stApp .about-page h1,
         .stApp .about-page h2,
         .stApp .about-page h4 {
-            color: #30204F !important;
-            -webkit-text-fill-color: #30204F !important;
+            color: #F2EDFF !important;
+            -webkit-text-fill-color: #F2EDFF !important;
             opacity: 1 !important;
         }
-        .stApp .about-page .feature-card p,
-        .stApp .about-page .feature-card li,
-        .stApp .about-page .feature-card strong,
-        .stApp .about-page > p,
-        .stApp .about-page > div p {
-            color: #403957 !important;
-            -webkit-text-fill-color: #403957 !important;
+        .stApp .about-page p,
+        .stApp .about-page li,
+        .stApp .about-page strong {
+            color: #D8D0EA !important;
+            -webkit-text-fill-color: #D8D0EA !important;
             opacity: 1 !important;
         }
         .stApp .about-page .eyebrow {
-            color: #7651C9 !important;
-            -webkit-text-fill-color: #7651C9 !important;
-        }
-        .stApp .about-page p,
-        .stApp .about-page li {
-            color: #403957 !important;
-            -webkit-text-fill-color: #403957 !important;
-            opacity: 1 !important;
+            color: #B9A1FF !important;
+            -webkit-text-fill-color: #B9A1FF !important;
         }
         </style>
         """,
@@ -1060,49 +1094,49 @@ elif page == "About":
             <h1 style="font-family:Playfair Display,serif;font-size:clamp(38px,6vw,56px);margin:14px 0;color:#30204F;">
                 About ColorizeAI V3
             </h1>
-            <p class="hero-copy" style="color:#625873 !important;">
+            <p class="hero-copy" style="color:#D8D0EA !important;">
                 Bringing a fresh perspective to treasured black-and-white photographs
                 through the creative possibilities of artificial intelligence.
             </p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">01 · PROJECT OVERVIEW</div>
-            <h3 style="color:#30204F !important;">Every photograph deserves to be remembered.</h3>
-            <p style="color:#625873 !important;">
+            <h3 style="color:#F2EDFF !important;">Every photograph deserves to be remembered.</h3>
+            <p style="color:#D8D0EA !important;">
                 ColorizeAI V3 is an AI-powered image colorization web application
                 designed to transform black-and-white photographs into color images.
                 It uses the DDColor Artistic deep learning model to estimate plausible
                 colors for objects, textures and regions in an input photograph while
                 retaining the image's important visual details.
             </p>
-            <p style="color:#625873 !important;">
+            <p style="color:#D8D0EA !important;">
                 The application provides a simple workflow: upload a photograph,
                 generate a colorized result, compare the original and processed images,
                 and download the result for personal use.
             </p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">02 · HOW IT WORKS</div>
-            <h3 style="color:#30204F !important;">From grayscale to color in a few steps</h3>
-            <p style="color:#625873 !important;"><strong>1. Add a photo:</strong> Upload a JPG, JPEG, PNG or WEBP image, or capture a still photograph using your device camera.</p>
-            <p style="color:#625873 !important;"><strong>2. Prepare:</strong> The application reads the uploaded image and prepares it for the colorization pipeline.</p>
-            <p style="color:#625873 !important;"><strong>3. AI colorization:</strong> The DDColor Artistic model analyses the image and predicts color information.</p>
-            <p style="color:#625873 !important;"><strong>4. Compare:</strong> Use the interactive before-and-after slider to inspect the original and colorized versions.</p>
-            <p style="color:#625873 !important;"><strong>5. Download:</strong> Save the generated result as a PNG image.</p>
+            <h3 style="color:#F2EDFF !important;">From grayscale to color in a few steps</h3>
+            <p style="color:#D8D0EA !important;"><strong>1. Add a photo:</strong> Upload a JPG, JPEG, PNG or WEBP image, or capture a still photograph using your device camera.</p>
+            <p style="color:#D8D0EA !important;"><strong>2. Prepare:</strong> The application reads the uploaded image and prepares it for the colorization pipeline.</p>
+            <p style="color:#D8D0EA !important;"><strong>3. AI colorization:</strong> The DDColor Artistic model analyses the image and predicts color information.</p>
+            <p style="color:#D8D0EA !important;"><strong>4. Compare:</strong> Use the interactive before-and-after slider to inspect the original and colorized versions.</p>
+            <p style="color:#D8D0EA !important;"><strong>5. Download:</strong> Save the generated result as a PNG image.</p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">03 · THE AI MODEL</div>
-            <h3 style="color:#30204F !important;">Powered by DDColor Artistic</h3>
-            <p style="color:#625873 !important;">
+            <h3 style="color:#F2EDFF !important;">Powered by DDColor Artistic</h3>
+            <p style="color:#D8D0EA !important;">
                 ColorizeAI V3 uses the DDColor architecture with an artistic model
                 configuration. The application loads the trained checkpoint and runs
                 inference through the DDColor colorization pipeline. The model is
                 configured with a ConvNeXt-L encoder and a MultiScaleColorDecoder.
             </p>
-            <p style="color:#625873 !important;">
+            <p style="color:#D8D0EA !important;">
                 The model receives a photograph and predicts two color channels,
                 which are used by the colorization pipeline to produce the final
                 color image. The deployed application runs on CPU when a CUDA-enabled
@@ -1110,38 +1144,38 @@ elif page == "About":
             </p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">04 · FEATURES</div>
-            <h3 style="color:#30204F !important;">A focused, easy-to-use creative workspace</h3>
-            <p style="color:#625873 !important;">✦ Multiple image formats: JPG, JPEG, PNG and WEBP.</p>
-            <p style="color:#625873 !important;">✦ Image upload and browser-based camera capture.</p>
-            <p style="color:#625873 !important;">✦ AI-powered colorization using DDColor Artistic.</p>
-            <p style="color:#625873 !important;">✦ Interactive before-and-after image comparison.</p>
-            <p style="color:#625873 !important;">✦ PNG download of the generated colorized image.</p>
-            <p style="color:#625873 !important;">✦ A browser-based interface that does not require installing a desktop application.</p>
+            <h3 style="color:#F2EDFF !important;">A focused, easy-to-use creative workspace</h3>
+            <p style="color:#D8D0EA !important;">✦ Multiple image formats: JPG, JPEG, PNG and WEBP.</p>
+            <p style="color:#D8D0EA !important;">✦ Image upload and browser-based camera capture.</p>
+            <p style="color:#D8D0EA !important;">✦ AI-powered colorization using DDColor Artistic.</p>
+            <p style="color:#D8D0EA !important;">✦ Interactive before-and-after image comparison.</p>
+            <p style="color:#D8D0EA !important;">✦ PNG download of the generated colorized image.</p>
+            <p style="color:#D8D0EA !important;">✦ A browser-based interface that does not require installing a desktop application.</p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">05 · TECHNOLOGY STACK</div>
-            <h3 style="color:#30204F !important;">Tools and technologies</h3>
-            <p style="color:#625873 !important;"><strong>Programming language:</strong> Python</p>
-            <p style="color:#625873 !important;"><strong>Deep learning:</strong> PyTorch and DDColor Artistic</p>
-            <p style="color:#625873 !important;"><strong>Web application:</strong> Streamlit</p>
-            <p style="color:#625873 !important;"><strong>Image processing:</strong> OpenCV, NumPy and Pillow</p>
-            <p style="color:#625873 !important;"><strong>Model hosting:</strong> Hugging Face</p>
-            <p style="color:#625873 !important;"><strong>Deployment and source control:</strong> Streamlit Community Cloud and GitHub</p>
+            <h3 style="color:#F2EDFF !important;">Tools and technologies</h3>
+            <p style="color:#D8D0EA !important;"><strong>Programming language:</strong> Python</p>
+            <p style="color:#D8D0EA !important;"><strong>Deep learning:</strong> PyTorch and DDColor Artistic</p>
+            <p style="color:#D8D0EA !important;"><strong>Web application:</strong> Streamlit</p>
+            <p style="color:#D8D0EA !important;"><strong>Image processing:</strong> OpenCV, NumPy and Pillow</p>
+            <p style="color:#D8D0EA !important;"><strong>Model hosting:</strong> Hugging Face</p>
+            <p style="color:#D8D0EA !important;"><strong>Deployment and source control:</strong> Streamlit Community Cloud and GitHub</p>
         </div>
 
-        <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
+        <div class="feature-card" style="background:linear-gradient(145deg,rgba(126,99,193,.20),rgba(255,255,255,.045));border:1px solid rgba(191,168,255,.24);margin-bottom:18px;">
             <div class="eyebrow">06 · PURPOSE AND LIMITATIONS</div>
-            <h3 style="color:#30204F !important;">Technology as a creative aid</h3>
-            <p style="color:#625873 !important;">
+            <h3 style="color:#F2EDFF !important;">Technology as a creative aid</h3>
+            <p style="color:#D8D0EA !important;">
                 The objective of ColorizeAI V3 is to make AI-assisted photograph
                 colorization accessible through a straightforward and interactive
                 web experience. It can help users explore how an old photograph
                 might look in color and create a new visual interpretation of it.
             </p>
-            <p style="color:#625873 !important;">
+            <p style="color:#D8D0EA !important;">
                 Colorization is an AI prediction, not a recovery of the photograph's
                 original colors. The generated colors may differ from historical
                 reality, and results can vary depending on image quality, lighting,
@@ -1152,8 +1186,8 @@ elif page == "About":
 
         <div style="text-align:center;padding:24px 10px 12px;">
             <div class="eyebrow">COLORIZEAI V3</div>
-            <h3 style="font-family:Playfair Display,serif;color:#30204F !important;">A new way to rediscover old memories.</h3>
-            <p style="color:#403957 !important;">Powered by DDColor Artistic · Built with Python and Streamlit</p>
+            <h3 style="font-family:Playfair Display,serif;color:#F2EDFF !important;">A new way to rediscover old memories.</h3>
+            <p style="color:#D8D0EA !important;">Powered by DDColor Artistic · Built with Python and Streamlit</p>
         </div>
         </div>
         """,
