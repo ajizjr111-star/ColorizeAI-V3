@@ -397,6 +397,169 @@ def inject_global_css():
             z-index: 1;
         }
 
+        /* Premium monochrome upload studio inspired by the supplied reference. */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid rgba(230,225,245,.25) !important;
+            border-radius: 26px !important;
+            background:
+                radial-gradient(ellipse at 18% 78%, rgba(210,210,210,.12), transparent 38%),
+                radial-gradient(ellipse at 82% 35%, rgba(155,155,155,.10), transparent 34%),
+                linear-gradient(145deg, rgba(35,34,42,.96), rgba(8,8,12,.98) 68%) !important;
+            box-shadow: 0 26px 70px rgba(0,0,0,.34),
+                        inset 0 1px 0 rgba(255,255,255,.09) !important;
+            padding: clamp(18px, 3vw, 30px) !important;
+            overflow: hidden;
+        }
+        .upload-studio-shell::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            left: -12%;
+            right: -12%;
+            bottom: -22%;
+            height: 58%;
+            opacity: .34;
+            filter: blur(1px);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(245,245,245,.58), transparent 4%),
+                repeating-linear-gradient(168deg,
+                    transparent 0 8px,
+                    rgba(255,255,255,.055) 9px,
+                    transparent 11px 17px);
+            transform: perspective(500px) rotateX(58deg);
+            animation: uploadWave 13s ease-in-out infinite alternate;
+        }
+        .upload-studio-shell::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 270px;
+            height: 270px;
+            top: -155px;
+            right: -90px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,.13), transparent 68%);
+            filter: blur(8px);
+            animation: uploadGlow 8s ease-in-out infinite alternate;
+        }
+        @keyframes uploadWave {
+            from { transform: perspective(500px) rotateX(58deg) translateX(-2%); }
+            to   { transform: perspective(500px) rotateX(58deg) translateX(3%); }
+        }
+        @keyframes uploadGlow {
+            from { transform: translate3d(-18px,10px,0); opacity:.45; }
+            to   { transform: translate3d(12px,28px,0); opacity:.9; }
+        }
+        .upload-studio-heading {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            margin-bottom:20px;
+        }
+        .upload-studio-heading h2 {
+            margin:0;
+            color:#FFFFFF !important;
+            font-family:'DM Sans',sans-serif;
+            font-size:clamp(20px,3vw,27px);
+            font-weight:700;
+            letter-spacing:-.6px;
+        }
+        .upload-studio-heading p {
+            margin:6px 0 0;
+            color:#C8C4D0 !important;
+            font-size:13px;
+        }
+        .upload-studio-mark {
+            width:42px;
+            height:42px;
+            flex:0 0 42px;
+            display:grid;
+            place-items:center;
+            border-radius:50%;
+            color:#FFFFFF;
+            font-size:20px;
+            border:1px solid rgba(255,255,255,.35);
+            background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.04));
+            box-shadow:inset 0 1px 8px rgba(255,255,255,.12);
+        }
+        .upload-feature-row {
+            display:flex;
+            flex-wrap:wrap;
+            gap:9px;
+            margin-top:18px;
+        }
+        .upload-feature-pill {
+            display:inline-flex;
+            align-items:center;
+            gap:7px;
+            padding:8px 12px;
+            border-radius:999px;
+            color:#E7E2F0 !important;
+            background:rgba(255,255,255,.075);
+            border:1px solid rgba(255,255,255,.13);
+            font-size:11px;
+            font-weight:600;
+            letter-spacing:.2px;
+        }
+        .upload-feature-pill span { color:#C8ADFF; }
+        div[data-testid="stFileUploader"] {
+            padding:0 !important;
+            margin-top:8px;
+            background:transparent !important;
+            border:0 !important;
+            box-shadow:none !important;
+        }
+        div[data-testid="stFileUploader"] section {
+            min-height:220px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            border:1.5px dashed rgba(235,232,242,.48) !important;
+            border-radius:20px !important;
+            background:
+                radial-gradient(ellipse at 50% 110%, rgba(225,225,225,.15), transparent 56%),
+                linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035)) !important;
+            backdrop-filter:blur(12px);
+            transition:all .3s ease;
+        }
+        div[data-testid="stFileUploader"] section:hover {
+            border-color:rgba(213,190,255,.95) !important;
+            background:
+                radial-gradient(ellipse at 50% 110%, rgba(205,185,255,.20), transparent 56%),
+                linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05)) !important;
+            transform:translateY(-3px);
+            box-shadow:0 18px 38px rgba(0,0,0,.22);
+        }
+        div[data-testid="stFileUploader"] section,
+        div[data-testid="stFileUploader"] section *,
+        div[data-testid="stFileUploader"] label,
+        div[data-testid="stFileUploader"] small {
+            color:#F4F1FA !important;
+        }
+        div[data-testid="stFileUploader"] button {
+            color:#FFFFFF !important;
+            background:linear-gradient(110deg,#7655D0,#A078E9) !important;
+            border:0 !important;
+            border-radius:10px !important;
+        }
+        div[data-testid="stCameraInput"] {
+            border:1.5px dashed rgba(235,232,242,.40) !important;
+            border-radius:20px !important;
+            padding:16px !important;
+            background:rgba(255,255,255,.055) !important;
+        }
+        div[data-testid="stCameraInput"] label,
+        div[data-testid="stCameraInput"] p {
+            color:#F4F1FA !important;
+        }
+        .upload-tip {
+            margin:10px 0 0;
+            color:#BEB8CC !important;
+            font-size:12px;
+            text-align:center;
+        }
+
         /* Keep all labels and helper text readable on both page themes. */
         .stApp [data-testid="stWidgetLabel"] p,
         .stApp [data-testid="stMarkdownContainer"] p,
@@ -824,42 +987,75 @@ if page == "Home":
 elif page == "Studio":
     st.markdown(
         """
-        <div style="padding:30px 0 18px;">
+        <div style="padding:22px 0 8px;">
             <div class="eyebrow">YOUR CREATIVE WORKSPACE</div>
-            <h1 style="font-family:Playfair Display,serif;font-size:44px;margin:8px 0;">
-                AI Colorization Studio
+            <h1 style="font-family:Playfair Display,serif;font-size:clamp(34px,5vw,48px);margin:8px 0;">
+                Bring Your Memories Back.
             </h1>
-            <p style="font-size:16px;">
-                Upload a photograph or take a picture with your device camera.
+            <p style="font-size:15px;color:#D8D0EA !important;">
+                Add a photograph and let ColorizeAI transform it with AI-powered colour.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    input_method = st.radio(
-        "Choose how to add your photograph",
-        ["Upload image", "Take a photo"],
-        horizontal=True,
-        key="v3_input_method",
-    )
+    with st.container(border=True):
+        st.markdown(
+            """
+            <div class="upload-studio-heading">
+                <div>
+                    <h2>Upload your image</h2>
+                    <p>Choose a black-and-white photograph to begin your colour journey.</p>
+                </div>
+                <div class="upload-studio-mark">✦</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    image_file = None
-    if input_method == "Upload image":
-        image_file = st.file_uploader(
-            "Choose your black-and-white photograph",
-            type=["jpg", "jpeg", "png", "webp"],
-            key="v3_image_upload",
-            help="Supported formats: JPG, JPEG, PNG and WEBP.",
+        input_method = st.radio(
+            "Choose your image source",
+            ["Upload image", "Take a photo"],
+            horizontal=True,
+            key="v3_input_method",
         )
-    else:
-        st.info(
-            "Allow camera access when your browser asks. Position the photograph "
-            "inside the camera frame and capture it."
-        )
-        image_file = st.camera_input(
-            "Capture a photograph",
-            key="v3_camera_capture",
+
+        image_file = None
+        if input_method == "Upload image":
+            image_file = st.file_uploader(
+                "Drag your image here or browse to upload",
+                type=["jpg", "jpeg", "png", "webp"],
+                key="v3_image_upload",
+                help="Supported formats: JPG, JPEG, PNG and WEBP.",
+                label_visibility="visible",
+            )
+            st.markdown(
+                '<p class="upload-tip">Drag and drop your image here, or choose Browse files. '
+                'Supported formats: JPG, PNG and WEBP.</p>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                '<p class="upload-tip" style="text-align:left;">Allow camera permission in your browser, '
+                'then capture the photograph you want to colourize.</p>',
+                unsafe_allow_html=True,
+            )
+            image_file = st.camera_input(
+                "Capture a photograph",
+                key="v3_camera_capture",
+            )
+
+        st.markdown(
+            """
+            <div class="upload-feature-row">
+                <div class="upload-feature-pill"><span>✦</span> AI colourization</div>
+                <div class="upload-feature-pill"><span>◉</span> Camera capture</div>
+                <div class="upload-feature-pill"><span>◇</span> Dress & accessory refinement</div>
+                <div class="upload-feature-pill"><span>↗</span> Before / after comparison</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
     if image_file is None:
@@ -1074,7 +1270,7 @@ elif page == "Studio":
                     <div style="width:34px;height:34px;border-radius:8px;
                                 background:{predicted_hex};
                                 border:1px solid #D5CBEA;"></div>
-                    <div style="color:#30204F;font-weight:700;">
+                    <div style="color:#F2EDFF;font-weight:700;">
                         {predicted_hex}
                     </div>
                 </div>
