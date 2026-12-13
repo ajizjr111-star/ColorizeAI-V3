@@ -1,12 +1,13 @@
 import os
 import sys
+import hashlib
 from io import BytesIO
 
 import cv2
 import numpy as np
 import streamlit as st
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from huggingface_hub import hf_hub_download
 from streamlit_image_comparison import image_comparison
 
@@ -366,7 +367,7 @@ if page == "Home":
     )
     s1, s2, s3 = st.columns(3)
     steps = [
-        ("01", "Upload", "Choose a black-and-white photograph."),
+        ("01", "Add a photo", "Upload a photograph or capture one with your device camera."),
         ("02", "Colorize", "Let AI generate a color interpretation."),
         ("03", "Rediscover", "Compare and download your result."),
     ]
@@ -402,23 +403,47 @@ elif page == "Studio":
                 AI Colorization Studio
             </h1>
             <p style="font-size:16px;">
-                Upload a photograph, bring it to life and preserve the result.
+                Upload a photograph or take a picture with your device camera.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    uploaded_file = st.file_uploader(
-        "Choose your black-and-white photograph",
-        type=["jpg", "jpeg", "png", "webp"],
-        key="v3_image_upload",
-        help="Supported formats: JPG, JPEG, PNG and WEBP.",
+    # Choose the input method. st.camera_input captures a still photograph
+    # through the browser; the browser will ask for camera permission.
+    input_method = st.radio(
+        "Choose how to add your photograph",
+        ["Upload image", "Take a photo"],
+        horizontal=True,
+        key="v3_input_method",
     )
 
-    if uploaded_file is None:
+    image_file = None
+    if input_method == "Upload image":
+        image_file = st.file_uploader(
+            "Choose your black-and-white photograph",
+            type=["jpg", "jpeg", "png", "webp"],
+            key="v3_image_upload",
+            help="Supported formats: JPG, JPEG, PNG and WEBP.",
+        )
+    else:
+        st.info(
+            "Allow camera access when your browser asks. Position the photograph "
+            "inside the camera frame and capture it."
+        )
+        image_file = st.camera_input(
+            "Capture a photograph",
+            key="v3_camera_capture",
+        )
+
+    if image_file is None:
+        if input_method == "Upload image":
+            empty_message = "Upload a JPG, PNG or WEBP photograph to begin."
+        else:
+            empty_message = "Your captured photograph will appear here."
         st.markdown(
-            """
+            f"""
             <div style="
                 background:#FFFFFF;
                 border:1px solid #E3DAF7;
@@ -431,39 +456,74 @@ elif page == "Studio":
                 <h3 style="color:#30204F !important;margin:10px 0;">
                     Ready to bring your memories to life?
                 </h3>
-                <p style="color:#625873 !important;">
-                    Upload a JPG, PNG or WEBP photograph to begin.
-                </p>
+                <p style="color:#625873 !important;">{empty_message}</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
     else:
         try:
-            image = Image.open(uploaded_file).convert("RGB")
-            original_rgb = np.array(image)
+            # Read the same bytes for uploads and camera captures.
+            image_bytes = image_file.getvalue()
+
+            # Apply EXIF orientation so phone/camera photos are not rotated.
+            with Image.open(BytesIO(image_bytes)) as opened_image:
+                image = ImageOps.exif_transpose(opened_image).convert("RGB")
+                original_rgb = np.array(image)
+
+            if original_rgb.size == 0:
+                raise ValueError("The selected image is empty.")
+
         except Exception as exc:
             st.error(f"Unable to read this image: {exc}")
             st.stop()
 
-        signature = (uploaded_file.name, uploaded_file.getvalue())
-        if st.session_state.get("upload_signature") != signature:
-            st.session_state.upload_signature = signature
+        # A content hash avoids stale results when a different photo is
+        # selected, even if two photos have the same filename.
+        image_signature = hashlib.sha256(image_bytes).hexdigest()
+        if st.session_state.get("upload_signature") != image_signature:
+            st.session_state.upload_signature = image_signature
             st.session_state.pop("colorized_output", None)
 
         st.markdown("#### Original photograph")
         st.image(original_rgb, width="stretch")
 
-        if st.button("✦ Colorize My Photograph", type="primary", use_container_width=True):
+        st.caption(
+            f"Image size: {image.width:,} × {image.height:,} pixels · "
+            "The original aspect ratio is preserved."
+        )
+
+        if st.button(
+            "✦ Colorize My Photograph",
+            type="primary",
+            use_container_width=True,
+            key="v3_colorize_button",
+        ):
             try:
-                with st.spinner("Loading DDColor Artistic and colorizing your photograph..."):
+                with st.spinner(
+                    "Loading DDColor Artistic and colorizing your photograph..."
+                ):
                     pipeline = load_colorization_model()
-                    image_bgr = cv2.cvtColor(original_rgb, cv2.COLOR_RGB2BGR)
+
+                    # The existing DDColor pipeline expects an OpenCV-style
+                    # BGR image. Keep this conversion to preserve its contract.
+                    image_bgr = cv2.cvtColor(
+                        original_rgb, cv2.COLOR_RGB2BGR
+                    )
                     output_bgr = pipeline.process(image_bgr)
-                    output_rgb = cv2.cvtColor(output_bgr, cv2.COLOR_BGR2RGB)
+
+                    if output_bgr is None or output_bgr.size == 0:
+                        raise RuntimeError(
+                            "The colorization model returned an empty image."
+                        )
+
+                    output_rgb = cv2.cvtColor(
+                        output_bgr, cv2.COLOR_BGR2RGB
+                    )
                     st.session_state.colorized_output = output_rgb
 
                 st.success("Your photograph has been colorized!")
+
             except Exception as error:
                 st.error(f"Colorization failed: {error}")
                 st.exception(error)
@@ -471,34 +531,42 @@ elif page == "Studio":
         if "colorized_output" in st.session_state:
             output_rgb = st.session_state.colorized_output
 
-            st.markdown("---")
-            st.markdown("#### Before & after comparison")
-            image_comparison(
-                img1=Image.fromarray(original_rgb),
-                img2=Image.fromarray(output_rgb),
-                label1="Original",
-                label2="ColorizeAI V3",
-                width=1000,
-                starting_position=50,
-                show_labels=True,
-                make_responsive=True,
-            )
+            # Guard against showing an old result if the current input changes.
+            if output_rgb.shape[:2] == original_rgb.shape[:2]:
+                st.markdown("---")
+                st.markdown("#### Before & after comparison")
+                image_comparison(
+                    img1=Image.fromarray(original_rgb),
+                    img2=Image.fromarray(output_rgb),
+                    label1="Original",
+                    label2="ColorizeAI V3",
+                    width=1000,
+                    starting_position=50,
+                    show_labels=True,
+                    make_responsive=True,
+                )
 
-            result_buffer = BytesIO()
-            Image.fromarray(output_rgb).save(result_buffer, format="PNG")
+                result_buffer = BytesIO()
+                Image.fromarray(output_rgb).save(
+                    result_buffer, format="PNG", optimize=True
+                )
 
-            st.download_button(
-                "↓ Download Colorized Photograph",
-                data=result_buffer.getvalue(),
-                file_name="colorizeai_v3_result.png",
-                mime="image/png",
-                use_container_width=True,
-            )
+                st.download_button(
+                    "↓ Download Colorized Photograph",
+                    data=result_buffer.getvalue(),
+                    file_name="colorizeai_v3_result.png",
+                    mime="image/png",
+                    use_container_width=True,
+                    key="v3_download_result",
+                )
+            else:
+                st.info("Please colorize the currently selected photograph again.")
 
     st.markdown(
         "<p style='text-align:center;color:#716781 !important;margin-top:40px;'>"
         "AI-generated colours are interpretations and may not exactly match "
-        "the original photograph.</p>",
+        "the original photograph. Small accessories and fine details can be "
+        "ambiguous to an AI model.</p>",
         unsafe_allow_html=True,
     )
 
@@ -578,7 +646,7 @@ elif page == "About":
         <div class="feature-card" style="background:#FFFFFF;border:1px solid #E3DAF7;margin-bottom:18px;">
             <div class="eyebrow">02 · HOW IT WORKS</div>
             <h3 style="color:#30204F !important;">From grayscale to color in a few steps</h3>
-            <p style="color:#625873 !important;"><strong>1. Upload:</strong> Choose a JPG, JPEG, PNG or WEBP image from your device.</p>
+            <p style="color:#625873 !important;"><strong>1. Add a photo:</strong> Upload a JPG, JPEG, PNG or WEBP image, or capture a still photograph using your device camera.</p>
             <p style="color:#625873 !important;"><strong>2. Prepare:</strong> The application reads the uploaded image and prepares it for the colorization pipeline.</p>
             <p style="color:#625873 !important;"><strong>3. AI colorization:</strong> The DDColor Artistic model analyses the image and predicts color information.</p>
             <p style="color:#625873 !important;"><strong>4. Compare:</strong> Use the interactive before-and-after slider to inspect the original and colorized versions.</p>
@@ -606,6 +674,7 @@ elif page == "About":
             <div class="eyebrow">04 · FEATURES</div>
             <h3 style="color:#30204F !important;">A focused, easy-to-use creative workspace</h3>
             <p style="color:#625873 !important;">✦ Multiple image formats: JPG, JPEG, PNG and WEBP.</p>
+            <p style="color:#625873 !important;">✦ Image upload and browser-based camera capture.</p>
             <p style="color:#625873 !important;">✦ AI-powered colorization using DDColor Artistic.</p>
             <p style="color:#625873 !important;">✦ Interactive before-and-after image comparison.</p>
             <p style="color:#625873 !important;">✦ PNG download of the generated colorized image.</p>
