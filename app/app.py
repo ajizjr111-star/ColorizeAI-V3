@@ -389,10 +389,10 @@ def inject_global_css():
             right: -15%;
             bottom: -25%;
             height: 58%;
-            opacity: .23;
-            filter: blur(2px);
+            opacity: .34;
+            filter: blur(1.5px);
             background:
-                radial-gradient(ellipse at 50% 0%, rgba(235,235,240,.45), transparent 4%),
+                radial-gradient(ellipse at 50% 0%, rgba(235,235,240,.58), transparent 5%),
                 repeating-linear-gradient(166deg,
                     transparent 0 7px,
                     rgba(255,255,255,.075) 8px,
@@ -400,6 +400,75 @@ def inject_global_css():
             transform: perspective(650px) rotateX(62deg);
             animation: particleHazeFlow 22s ease-in-out infinite alternate;
         }
+        /* Visible silver particle dunes: a real wave field, not just star dots. */
+        .particle-cloud {
+            position: absolute;
+            left: -12%;
+            width: 124%;
+            height: 48%;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            background-image:
+                radial-gradient(circle, rgba(250,250,252,.88) 0 1px, transparent 1.8px),
+                radial-gradient(circle, rgba(220,220,228,.64) 0 .8px, transparent 1.6px),
+                radial-gradient(circle, rgba(255,255,255,.42) 0 .65px, transparent 1.5px);
+            background-size: 17px 17px, 27px 27px, 39px 39px;
+            background-position: 0 0, 9px 11px, 17px 5px;
+            mask-image: radial-gradient(ellipse 68% 43% at 50% 50%,
+                #000 0%, rgba(0,0,0,.92) 38%, transparent 78%);
+            -webkit-mask-image: radial-gradient(ellipse 68% 43% at 50% 50%,
+                #000 0%, rgba(0,0,0,.92) 38%, transparent 78%);
+            filter: drop-shadow(0 0 5px rgba(235,235,245,.18));
+            will-change: transform, background-position;
+        }
+        .particle-cloud.cloud-one {
+            bottom: 5%;
+            opacity: .38;
+            transform: perspective(850px) rotateX(61deg) rotateZ(-12deg) translateZ(65px);
+            animation: cloudFlowOne 23s ease-in-out infinite alternate;
+        }
+        .particle-cloud.cloud-two {
+            bottom: -3%;
+            height: 42%;
+            opacity: .23;
+            background-size: 12px 12px, 22px 22px, 34px 34px;
+            transform: perspective(750px) rotateX(64deg) rotateZ(-8deg) translateZ(-55px);
+            animation: cloudFlowTwo 29s ease-in-out infinite alternate;
+        }
+        .particle-cloud.cloud-three {
+            top: 10%;
+            height: 35%;
+            opacity: .12;
+            background-size: 21px 21px, 33px 33px, 47px 47px;
+            transform: perspective(900px) rotateX(58deg) rotateZ(9deg) translateZ(-180px);
+            animation: cloudFlowThree 35s ease-in-out infinite alternate;
+        }
+        .particle-cloud::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 65%, rgba(255,255,255,.55), transparent 22%),
+                radial-gradient(ellipse at 52% 42%, rgba(255,255,255,.38), transparent 25%),
+                radial-gradient(ellipse at 82% 58%, rgba(255,255,255,.42), transparent 20%);
+            mix-blend-mode: screen;
+            filter: blur(13px);
+            opacity: .45;
+        }
+        @keyframes cloudFlowOne {
+            0% { translate: -2% 2%; rotate: -1deg; }
+            50% { translate: 1% -3%; rotate: 1deg; }
+            100% { translate: 3% 1%; rotate: -1deg; }
+        }
+        @keyframes cloudFlowTwo {
+            from { translate: 2% 0; }
+            to { translate: -3% -4%; }
+        }
+        @keyframes cloudFlowThree {
+            from { translate: -1% 1%; }
+            to { translate: 2% -3%; }
+        }
+
         .particle-violet-orbit {
             position: absolute;
             width: min(56vw, 650px);
@@ -720,13 +789,16 @@ def inject_global_css():
             color: #30264A !important;
         }
         @media (max-width: 640px) {
+            .particle-cloud.cloud-one { opacity: .25; }
+            .particle-cloud.cloud-two { opacity: .16; }
+            .particle-cloud.cloud-three { opacity: .08; }
             .particle-layer.layer-near { opacity: .28; }
             .particle-layer.layer-mid { opacity: .22; }
             .particle-layer.layer-far { opacity: .16; }
             .particle-violet-orbit { opacity: .45; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .particle-layer, .particle-haze, .particle-violet-orbit {
+            .particle-layer, .particle-cloud, .particle-haze, .particle-violet-orbit {
                 animation: none !important;
             }
         }
@@ -1001,6 +1073,9 @@ st.markdown(
         <div class="particle-layer layer-far"></div>
         <div class="particle-layer layer-mid"></div>
         <div class="particle-layer layer-near"></div>
+        <div class="particle-cloud cloud-one"></div>
+        <div class="particle-cloud cloud-two"></div>
+        <div class="particle-cloud cloud-three"></div>
         <div class="particle-haze"></div>
         <div class="particle-violet-orbit"></div>
     </div>
